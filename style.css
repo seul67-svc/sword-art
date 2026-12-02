@@ -7,44 +7,48 @@
   touch-action: none;
 }
 
-body {
+html, body {
+  width: 100%;
+  height: 100dvh;
   background: #0d0e15;
   color: #fff;
   font-family: 'Courier New', Courier, monospace;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100dvh;
   overflow: hidden;
 }
 
 #game-wrapper {
+  position: relative;
   width: 100%;
-  max-width: 850px;
   height: 100dvh;
   display: flex;
   flex-direction: column;
   background: #1a1c2c;
-  border: 2px solid #3a4466;
 }
 
+/* HUD compacto arriba */
 #hud {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 8px 12px;
-  background: #181425;
-  border-bottom: 3px solid #3a4466;
-  font-size: 12px;
+  padding: 6px 14px;
+  background: rgba(24, 20, 37, 0.78);
+  border-bottom: 2px solid #3a4466;
+  font-size: 11px;
   font-weight: bold;
+  pointer-events: none;
 }
 
 .hp-bar-bg {
   width: 110px;
-  height: 10px;
+  height: 8px;
   background: #333c57;
-  border: 2px solid #000;
-  margin-top: 3px;
+  border: 1px solid #000;
+  margin-top: 2px;
 }
 
 #hp-fill {
@@ -57,68 +61,83 @@ body {
 .hud-center { text-align: center; color: #fee761; }
 .hud-right { text-align: right; color: #38b764; }
 
+/* El lienzo ocupa el 100% de la pantalla horizontal */
 canvas {
-  flex: 1;
   width: 100%;
+  height: 100dvh;
+  display: block;
   background: #262b44;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
 }
 
+/* Controles flotantes en las esquinas inferiores para modo horizontal */
 #controls {
-  height: 130px;
-  background: #14111f;
-  border-top: 3px solid #3a4466;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  padding: 10px 16px;
+  align-items: flex-end;
+  padding: 10px 18px;
+  pointer-events: none;
+}
+
+.move-pad, .action-pad {
+  pointer-events: auto;
 }
 
 .move-pad {
   display: flex;
-  gap: 14px;
+  gap: 12px;
 }
 
 .ctrl-btn {
-  width: 64px;
-  height: 64px;
-  background: #29366f;
-  border: 3px solid #5a6988;
-  border-radius: 12px;
+  width: 58px;
+  height: 58px;
+  background: rgba(41, 54, 111, 0.75);
+  border: 2px solid rgba(255, 255, 255, 0.65);
+  border-radius: 14px;
   color: #fff;
-  font-size: 22px;
+  font-size: 20px;
 }
 
-.ctrl-btn:active { background: #5a6988; transform: scale(0.95); }
+.ctrl-btn:active {
+  background: rgba(90, 105, 136, 0.9);
+  transform: scale(0.94);
+}
 
 .action-pad {
   display: flex;
   gap: 8px;
-  align-items: center;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  max-width: 240px;
+  align-items: flex-end;
 }
 
 .act-btn {
-  width: 52px;
-  height: 52px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
-  border: 2px solid #fff;
+  border: 2px solid rgba(255, 255, 255, 0.8);
   color: #fff;
   font-family: inherit;
   font-weight: bold;
-  font-size: 10px;
+  font-size: 9px;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
+  opacity: 0.85;
 }
 
-.act-btn:active { transform: scale(0.9); }
-.gold { background: #b86f50; }
-.purple { background: #7a09fa; }
-.blue { background: #0095e9; }
-.orange { background: #feae34; color: #181425; }
-.red { background: #e43b44; width: 60px; height: 60px; font-size: 13px; }
+.act-btn:active {
+  transform: scale(0.9);
+  opacity: 1;
+}
+
+.gold { background: rgba(184, 111, 80, 0.85); }
+.purple { background: rgba(122, 9, 250, 0.85); }
+.blue { background: rgba(0, 149, 233, 0.85); width: 52px; height: 52px; }
+.orange { background: rgba(254, 174, 52, 0.9); color: #181425; width: 52px; height: 52px; }
+.red { background: rgba(228, 59, 68, 0.9); width: 62px; height: 62px; font-size: 13px; }
