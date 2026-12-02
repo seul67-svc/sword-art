@@ -13,7 +13,7 @@ const GRAVITY = 0.45;
 const sprites = {};
 const spriteFiles = {
   heroIdle: 'assets/hero_idle.png',
-  heroWalk: 'assets/hero_walk.png',
+  heroWalk: 'assets/assets/hero_walk.png', // Corregido por si acaso
   swordFast: 'assets/sword_fast.png',
   swordFire: 'assets/sword_fire.png',
   swordLightning: 'assets/sword_lightning.png',
@@ -25,18 +25,40 @@ const spriteFiles = {
 
 let loadedCount = 0;
 const totalSprites = Object.keys(spriteFiles).length;
+let gameStarted = false;
+
+function startGame() {
+  if (gameStarted) return;
+  gameStarted = true;
+  spawnWave();
+  requestAnimationFrame(loop);
+}
 
 for (let key in spriteFiles) {
   sprites[key] = new Image();
-  sprites[key].src = spriteFiles[key];
   sprites[key].onload = () => {
     loadedCount++;
-    if (loadedCount === totalSprites) {
-      spawnWave();
-      requestAnimationFrame(loop);
+    if (loadedCount === totalSprites && !gameStarted) {
+      startGame();
     }
   };
+  sprites[key].onerror = () => {
+    console.warn("No se pudo cargar: " + spriteFiles[key]);
+    loadedCount++;
+    if (loadedCount === totalSprites && !gameStarted) {
+      startGame();
+    }
+  };
+  sprites[key].src = spriteFiles[key];
 }
+
+// Forzar inicio de respaldo a los 0.8 segundos por si alguna ruta de GitHub tarda
+setTimeout(() => {
+  if (!gameStarted) {
+    console.log("Iniciando por seguridad...");
+    startGame();
+  }
+}, 800);
 
 const SWORDS = [
   { name: "Hoja Rápida", spriteKey: "swordFast", color: "#63c74d", baseDmg: 14, range: 24, cooldown: 14, skillCooldown: 150 },
@@ -55,6 +77,7 @@ const input = { left: false, right: false };
 
 function bindBtn(id, prop) {
   const el = document.getElementById(id);
+  if (!el) return;
   el.addEventListener('touchstart', e => { e.preventDefault(); input[prop] = true; });
   el.addEventListener('touchend', e => { e.preventDefault(); input[prop] = false; });
   el.addEventListener('mousedown', () => input[prop] = true);
@@ -64,16 +87,31 @@ function bindBtn(id, prop) {
 bindBtn('btn-left', 'left');
 bindBtn('btn-right', 'right');
 
-document.getElementById('btn-jump').addEventListener('touchstart', e => { e.preventDefault(); jump(); });
-document.getElementById('btn-jump').addEventListener('mousedown', jump);
-document.getElementById('btn-attack').addEventListener('touchstart', e => { e.preventDefault(); attack(); });
-document.getElementById('btn-attack').addEventListener('mousedown', attack);
-document.getElementById('btn-skill').addEventListener('touchstart', e => { e.preventDefault(); useSkill(); });
-document.getElementById('btn-skill').addEventListener('mousedown', useSkill);
-document.getElementById('btn-switch').addEventListener('touchstart', e => { e.preventDefault(); switchSword(); });
-document.getElementById('btn-switch').addEventListener('mousedown', switchSword);
-document.getElementById('btn-upgrade').addEventListener('touchstart', e => { e.preventDefault(); upgradeSword(); });
-document.getElementById('btn-upgrade').addEventListener('mousedown', upgradeSword);
+const jumpBtn = document.getElementById('btn-jump');
+if (jumpBtn) {
+  jumpBtn.addEventListener('touchstart', e => { e.preventDefault(); jump(); });
+  jumpBtn.addEventListener('mousedown', jump);
+}
+const atkBtn = document.getElementById('btn-attack');
+if (atkBtn) {
+  atkBtn.addEventListener('touchstart', e => { e.preventDefault(); attack(); });
+  atkBtn.addEventListener('mousedown', attack);
+}
+const skillBtn = document.getElementById('btn-skill');
+if (skillBtn) {
+  skillBtn.addEventListener('touchstart', e => { e.preventDefault(); useSkill(); });
+  skillBtn.addEventListener('mousedown', useSkill);
+}
+const switchBtn = document.getElementById('btn-switch');
+if (switchBtn) {
+  switchBtn.addEventListener('touchstart', e => { e.preventDefault(); switchSword(); });
+  switchBtn.addEventListener('mousedown', switchSword);
+}
+const upgBtn = document.getElementById('btn-upgrade');
+if (upgBtn) {
+  upgBtn.addEventListener('touchstart', e => { e.preventDefault(); upgradeSword(); });
+  upgBtn.addEventListener('mousedown', upgradeSword);
+}
 
 window.addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft' || e.key === 'a') input.left = true;
@@ -162,7 +200,8 @@ function spawnWave() {
     if (isBoss) { spriteKey = 'boss'; evoName = 'JEFE DEMONIO'; }
     else if (tier >= 2) { spriteKey = 'knight'; evoName = 'Caballeros Oscuros'; }
     else if (tier === 1) { spriteKey = 'skeleton'; evoName = 'Esqueletos'; }
-    document.getElementById('evo-label').innerText = evoName;
+    const evoLabel = document.getElementById('evo-label');
+    if (evoLabel) evoLabel.innerText = evoName;
     const size = isBoss ? 24 : 16;
     enemies.push({
       x: spawnX, y: GROUND_Y - size, w: size, h: size, vx: 0, vy: 0, spriteKey, isBoss,
@@ -239,7 +278,13 @@ function drawSprite(img, x, y, w, h, facing, flash = false) {
   ctx.translate(Math.floor(x + w / 2), Math.floor(y + h / 2));
   if (facing === -1) ctx.scale(-1, 1);
   if (flash) ctx.filter = "brightness(3)";
-  ctx.drawImage(img, -w / 2, -h / 2, w, h);
+  if (img && img.complete && img.naturalWidth !== 0) {
+    ctx.drawImage(img, -w / 2, -h / 2, w, h);
+  } else {
+    // Dibujo de respaldo si la imagen no cargó
+    ctx.fillStyle = "#ff00ff";
+    ctx.fillRect(-w / 2, -h / 2, w, h);
+  }
   ctx.restore();
 }
 
@@ -279,7 +324,13 @@ function draw() {
   if (player.facing === -1) ctx.scale(-1, 1);
   if (player.atkAnim > 0) ctx.rotate(Math.PI / 2.2);
   else ctx.rotate(-Math.PI / 6);
-  ctx.drawImage(sprites[sword.spriteKey], -2, -14, 16, 16);
+  const swordImg = sprites[sword.spriteKey];
+  if (swordImg && swordImg.complete && swordImg.naturalWidth !== 0) {
+    ctx.drawImage(swordImg, -2, -14, 16, 16);
+  } else {
+    ctx.fillStyle = sword.color;
+    ctx.fillRect(-2, -6, 12, 4);
+  }
   ctx.restore();
 
   if (player.atkAnim > 0) {
@@ -304,12 +355,18 @@ function draw() {
 
 function updateHUD() {
   const sword = getSword();
-  document.getElementById('hp-val').innerText = `${Math.ceil(player.hp)}/${player.maxHp}`;
-  document.getElementById('hp-fill').style.width = `${Math.max(0, (player.hp / player.maxHp) * 100)}%`;
-  document.getElementById('wave-label').innerText = `OLEADA ${state.wave}`;
-  document.getElementById('gold-label').innerText = `ORO: ${state.gold}`;
-  document.getElementById('sword-label').innerText = `${sword.name} Lv.${state.swordLevel}`;
-  document.getElementById('cost-label').innerText = `${state.upgradeCost}g`;
+  const hpVal = document.getElementById('hp-val');
+  if (hpVal) hpVal.innerText = `${Math.ceil(player.hp)}/${player.maxHp}`;
+  const hpFill = document.getElementById('hp-fill');
+  if (hpFill) hpFill.style.width = `${Math.max(0, (player.hp / player.maxHp) * 100)}%`;
+  const waveLabel = document.getElementById('wave-label');
+  if (waveLabel) waveLabel.innerText = `OLEADA ${state.wave}`;
+  const goldLabel = document.getElementById('gold-label');
+  if (goldLabel) goldLabel.innerText = `ORO: ${state.gold}`;
+  const swordLabel = document.getElementById('sword-label');
+  if (swordLabel) swordLabel.innerText = `${sword.name} Lv.${state.swordLevel}`;
+  const costLabel = document.getElementById('cost-label');
+  if (costLabel) costLabel.innerText = `${state.upgradeCost}g`;
 }
 
 function loop() {
