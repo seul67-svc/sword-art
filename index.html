@@ -23,6 +23,7 @@
         <div class="row end"><img class="hud-icon coin" src="assets/ui/icon_coin.png" alt=""><span id="gold-label">ORO: 0</span></div>
         <div id="sword-label">Hoja Rápida Lv.1</div>
       </div>
+      <button id="btn-menu" aria-label="Menú">II</button>
     </div>
 
     <canvas id="gameCanvas"></canvas>
@@ -40,6 +41,39 @@
         <button id="btn-skill" class="act-btn orange" aria-label="Habilidad"><img src="assets/ui/icon_skill.png" alt=""></button>
         <button id="btn-attack" class="act-btn red" aria-label="Atacar"><img src="assets/ui/icon_attack.png" alt=""></button>
       </div>
+    </div>
+
+    <!-- Menú de inicio / pausa -->
+    <div id="menu" class="screen">
+      <div class="menu-box">
+        <img class="logo" src="assets/sword_fire.png" alt="">
+        <h1>SWORD ART</h1>
+        <p id="menu-sub" class="menu-sub"></p>
+        <button id="m-play" class="mbtn big">▶ JUGAR</button>
+        <button id="m-weapons" class="mbtn">⚔ ARMAS</button>
+        <button id="m-bestiary" class="mbtn">☠ BESTIARIO</button>
+        <button id="m-reset" class="mlink">Borrar progreso</button>
+      </div>
+    </div>
+
+    <!-- Estadísticas de armas -->
+    <div id="panel-weapons" class="screen panel hidden">
+      <div class="panel-top">
+        <button class="mbtn small" data-back>◀ VOLVER</button>
+        <h2>ARMAS</h2>
+        <span id="weapons-gold" class="panel-gold">ORO: 0</span>
+      </div>
+      <div id="weapons-body" class="cards"></div>
+    </div>
+
+    <!-- Bestiario -->
+    <div id="panel-bestiary" class="screen panel hidden">
+      <div class="panel-top">
+        <button class="mbtn small" data-back>◀ VOLVER</button>
+        <h2>BESTIARIO</h2>
+        <span id="bestiary-sum" class="panel-gold"></span>
+      </div>
+      <div id="bestiary-body" class="cards"></div>
     </div>
   </div>
   <script src="game.js"></script>

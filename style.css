@@ -8,6 +8,8 @@
   touch-action: none;
 }
 
+.cards, .cards * { touch-action: pan-y; }
+
 :root {
   --ink: #1a1c2c;
   --steel: #566c86;
@@ -184,3 +186,193 @@ canvas {
 .orange { background: linear-gradient(#ffd98a, #ef7d57); width: 52px; height: 52px; }
 .red    { background: linear-gradient(#ff7a7a, #b13e53); width: 62px; height: 62px; }
 .red img { width: 48px; height: 48px; }
+
+/* ---------- Botón de menú en el HUD ---------- */
+#btn-menu {
+  position: absolute;
+  top: 100%;
+  right: 10px;
+  margin-top: 6px;
+  width: 34px;
+  height: 28px;
+  font-family: inherit;
+  font-weight: bold;
+  font-size: 13px;
+  color: #fff;
+  background: linear-gradient(#5a6e9a, #29366f);
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.35), 0 2px 0 #0d0e15;
+  pointer-events: auto;
+  opacity: 0.9;
+}
+#btn-menu:active { transform: translateY(2px); }
+
+/* ---------- Recarga de la habilidad ---------- */
+#btn-skill { --cd: 0; }
+#btn-skill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(13, 14, 21, 0.62);
+  clip-path: inset(calc((1 - var(--cd)) * 100%) 0 0 0);
+  pointer-events: none;
+}
+#btn-upgrade.poor { filter: saturate(0.45) brightness(0.85); }
+
+/* ---------- Pantallas (menú y paneles) ---------- */
+.hidden { display: none !important; }
+
+.screen {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at center, rgba(41, 54, 111, 0.88), rgba(13, 14, 21, 0.97));
+}
+
+.menu-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: min(86vw, 320px);
+  max-height: 100dvh;
+  padding: 10px;
+}
+
+.menu-box .logo {
+  width: 54px;
+  height: 54px;
+  image-rendering: pixelated;
+  animation: bob 1.8s ease-in-out infinite;
+}
+@keyframes bob { 50% { transform: translateY(-5px) rotate(4deg); } }
+
+.menu-box h1 {
+  font-size: 30px;
+  letter-spacing: 4px;
+  color: #fee761;
+  text-shadow: 0 3px 0 #b13e53, 0 6px 0 var(--ink);
+}
+.menu-sub { font-size: 11px; color: #94b0c2; text-align: center; margin-bottom: 4px; }
+
+.mbtn {
+  width: 100%;
+  padding: 10px 14px;
+  font-family: inherit;
+  font-weight: bold;
+  font-size: 15px;
+  letter-spacing: 1px;
+  color: #fff;
+  background: linear-gradient(#5a6e9a, #29366f);
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  box-shadow: inset 0 3px 0 rgba(255,255,255,.35), inset 0 -4px 0 rgba(0,0,0,.3), 0 4px 0 #0d0e15;
+}
+.mbtn:active { transform: translateY(3px); box-shadow: inset 0 3px 0 rgba(255,255,255,.25), 0 1px 0 #0d0e15; }
+.mbtn.big { font-size: 19px; padding: 13px 14px; background: linear-gradient(#ff7a7a, #b13e53); }
+.mbtn.small { width: auto; padding: 6px 12px; font-size: 11px; border-radius: 9px; box-shadow: inset 0 2px 0 rgba(255,255,255,.35), 0 3px 0 #0d0e15; }
+.mbtn.gold { background: linear-gradient(#ffcd75, #b86f50); color: var(--ink); }
+.mbtn:disabled { filter: grayscale(0.7) brightness(0.7); box-shadow: none; transform: none; }
+
+.mlink {
+  margin-top: 4px;
+  background: none;
+  border: none;
+  color: #566c86;
+  font-family: inherit;
+  font-size: 10px;
+  text-decoration: underline;
+}
+
+/* ---------- Paneles de estadísticas ---------- */
+.panel { flex-direction: column; align-items: stretch; justify-content: flex-start; padding: 8px 12px 0; }
+
+.panel-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 3px solid #3a4466;
+}
+.panel-top h2 {
+  flex: 1;
+  text-align: center;
+  font-size: 18px;
+  letter-spacing: 3px;
+  color: #fee761;
+  text-shadow: 0 2px 0 var(--ink);
+}
+.panel-gold { font-size: 11px; font-weight: bold; color: #ffcd75; min-width: 96px; text-align: right; }
+
+.cards {
+  flex: 1;
+  display: flex;
+  gap: 10px;
+  padding: 10px 2px 14px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+}
+
+.card {
+  flex: 0 0 min(300px, 82vw);
+  max-height: 100%;
+  overflow-y: auto;
+  scroll-snap-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  background: linear-gradient(#262b44, #1a1c2c);
+  border: 3px solid #3a4466;
+  border-radius: 12px;
+  font-size: 11px;
+}
+.card.equipped { border-color: #ffcd75; box-shadow: 0 0 0 2px var(--ink), 0 0 12px rgba(255, 205, 117, .35); }
+.card.locked { opacity: .75; }
+.card.locked .pix { filter: brightness(0) contrast(1.2) opacity(.85); }
+
+.card-head { display: flex; align-items: center; gap: 10px; }
+.pix { width: 40px; height: 40px; image-rendering: pixelated; image-rendering: crisp-edges; }
+.pix.big { width: 48px; height: 48px; }
+.card-title { font-size: 15px; font-weight: bold; }
+.card-sub { color: #94b0c2; font-size: 10px; }
+
+.stat .srow, .rows .srow { display: flex; justify-content: space-between; gap: 8px; }
+.rows { display: flex; flex-direction: column; gap: 3px; padding-top: 2px; }
+.rows .srow { border-bottom: 1px dashed #333c57; padding-bottom: 2px; }
+.k { color: #94b0c2; }
+.v { color: #fff; font-weight: bold; }
+.v em { color: #a7f070; font-style: normal; font-size: 10px; }
+
+.bar { position: relative; height: 6px; margin-top: 2px; background: #333c57; border: 1px solid var(--ink); }
+.bar i, .bar b { position: absolute; left: 0; top: 0; bottom: 0; display: block; }
+.bar i { background: linear-gradient(#ffd98a, #ef7d57); }
+.bar b { background: rgba(167, 240, 112, .55); }
+
+.skill { padding: 6px 8px; background: #333c57; border-left: 3px solid #ffcd75; border-radius: 4px; }
+.skill b { color: #ffcd75; }
+.skill small { color: #cbd5e1; font-size: 10px; line-height: 1.35; }
+.life { color: #566c86; font-size: 10px; }
+.card-actions { display: flex; gap: 8px; margin-top: auto; padding-top: 4px; }
+.card-actions .mbtn { flex: 1; }
+
+/* En pantallas muy bajas (móvil horizontal) todo se compacta */
+@media (max-height: 460px) {
+  .menu-box { gap: 5px; }
+  .menu-box .logo { width: 38px; height: 38px; }
+  .menu-box h1 { font-size: 22px; }
+  .mbtn { padding: 6px 12px; font-size: 13px; }
+  .mbtn.big { padding: 8px 12px; font-size: 15px; }
+  .card { font-size: 10px; padding: 8px; gap: 4px; }
+}
+
+/* Con un menú abierto se oculta el HUD y los botones para que no se transparenten */
+#game-wrapper.in-menu #hud,
+#game-wrapper.in-menu #controls { visibility: hidden; }
+.panel { background: linear-gradient(#262b44, #14151f); }
