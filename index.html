@@ -3,14 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#1a1c2c">
   <title>Sword Art</title>
+  <link rel="icon" href="assets/icon.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div id="game-wrapper">
     <div id="hud">
       <div class="hud-left">
-        <div class="bar-label">HP <span id="hp-val">100/100</span></div>
+        <div class="row"><img class="hud-icon heart" src="assets/ui/icon_heart.png" alt=""><span class="bar-label">HP <span id="hp-val">100/100</span></span></div>
         <div class="hp-bar-bg"><div id="hp-fill"></div></div>
       </div>
       <div class="hud-center">
@@ -18,7 +20,7 @@
         <div id="evo-label">Slimes</div>
       </div>
       <div class="hud-right">
-        <div id="gold-label">ORO: 0</div>
+        <div class="row end"><img class="hud-icon coin" src="assets/ui/icon_coin.png" alt=""><span id="gold-label">ORO: 0</span></div>
         <div id="sword-label">Hoja Rápida Lv.1</div>
       </div>
     </div>
@@ -27,16 +29,16 @@
 
     <div id="controls">
       <div class="move-pad">
-        <button id="btn-left" class="ctrl-btn">◀</button>
-        <button id="btn-right" class="ctrl-btn">▶</button>
+        <button id="btn-left" class="ctrl-btn" aria-label="Izquierda"><img src="assets/ui/icon_left.png" alt=""></button>
+        <button id="btn-right" class="ctrl-btn" aria-label="Derecha"><img src="assets/ui/icon_right.png" alt=""></button>
       </div>
 
       <div class="action-pad">
-        <button id="btn-upgrade" class="act-btn gold">FORJA<br><span id="cost-label">15g</span></button>
-        <button id="btn-switch" class="act-btn purple">ARMA</button>
-        <button id="btn-jump" class="act-btn blue">SALTO</button>
-        <button id="btn-skill" class="act-btn orange">HAB</button>
-        <button id="btn-attack" class="act-btn red">ATK</button>
+        <button id="btn-upgrade" class="act-btn gold" aria-label="Forja"><img src="assets/ui/icon_forge.png" alt=""><span class="badge" id="cost-label">15g</span></button>
+        <button id="btn-switch" class="act-btn purple" aria-label="Cambiar arma"><img src="assets/ui/icon_switch.png" alt=""></button>
+        <button id="btn-jump" class="act-btn blue" aria-label="Salto"><img src="assets/ui/icon_jump.png" alt=""></button>
+        <button id="btn-skill" class="act-btn orange" aria-label="Habilidad"><img src="assets/ui/icon_skill.png" alt=""></button>
+        <button id="btn-attack" class="act-btn red" aria-label="Atacar"><img src="assets/ui/icon_attack.png" alt=""></button>
       </div>
     </div>
   </div>

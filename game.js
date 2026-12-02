@@ -13,7 +13,9 @@ const GRAVITY = 0.45;
 const sprites = {};
 const spriteFiles = {
   heroIdle: 'assets/hero_idle.png',
-  heroWalk: 'assets/assets/hero_walk.png', // Corregido por si acaso
+  heroWalk: 'assets/hero_walk.png',
+  bg: 'assets/background.png',
+  fireball: 'assets/projectile_fire.png',
   swordFast: 'assets/sword_fast.png',
   swordFire: 'assets/sword_fire.png',
   swordLightning: 'assets/sword_lightning.png',
@@ -66,10 +68,10 @@ const SWORDS = [
   { name: "Katana Rayo", spriteKey: "swordLightning", color: "#0095e9", baseDmg: 20, range: 28, cooldown: 20, skillCooldown: 180 }
 ];
 
-let state = { gold: 0, wave: 1, upgradeCost: 15, swordIdx: 0, swordLevel: 1, frame: 0, projectiles: [], particles: [] };
+let state = { gold: 0, wave: 1, upgradeCost: 15, swordIdx: 0, swordLevel: 1, frame: 0, projectiles: [], particles: [], over: 0 };
 
 const player = {
-  x: 60, y: GROUND_Y - 16, w: 16, h: 16, vx: 0, vy: 0, speed: 2.0, jumpForce: -6.8, grounded: true, facing: 1, hp: 100, maxHp: 100, atkTimer: 0, atkAnim: 0, skillTimer: 0
+  x: 60, y: GROUND_Y - 16, w: 16, h: 16, vx: 0, vy: 0, speed: 2.0, jumpForce: -6.8, grounded: true, facing: 1, hp: 100, maxHp: 100, atkTimer: 0, atkAnim: 0, skillTimer: 0, hurt: 0
 };
 
 let enemies = [];
@@ -78,11 +80,18 @@ const input = { left: false, right: false };
 function bindBtn(id, prop) {
   const el = document.getElementById(id);
   if (!el) return;
-  el.addEventListener('touchstart', e => { e.preventDefault(); input[prop] = true; });
-  el.addEventListener('touchend', e => { e.preventDefault(); input[prop] = false; });
-  el.addEventListener('mousedown', () => input[prop] = true);
-  el.addEventListener('mouseup', () => input[prop] = false);
+  const on = e => { e.preventDefault(); input[prop] = true; };
+  const off = e => { e.preventDefault(); input[prop] = false; };
+  el.addEventListener('touchstart', on);
+  el.addEventListener('touchend', off);
+  el.addEventListener('touchcancel', off);
+  el.addEventListener('mousedown', on);
+  el.addEventListener('mouseup', off);
+  el.addEventListener('mouseleave', off);
 }
+
+// Si la ventana pierde el foco, soltar las teclas para que no se quede caminando solo
+window.addEventListener('blur', () => { input.left = false; input.right = false; });
 
 bindBtn('btn-left', 'left');
 bindBtn('btn-right', 'right');
@@ -114,17 +123,19 @@ if (upgBtn) {
 }
 
 window.addEventListener('keydown', e => {
-  if (e.key === 'ArrowLeft' || e.key === 'a') input.left = true;
-  if (e.key === 'ArrowRight' || e.key === 'd') input.right = true;
-  if (e.key === 'ArrowUp' || e.key === 'w' || e.key === ' ') jump();
-  if (e.key === 'j' || e.key === 'z') attack();
-  if (e.key === 'k' || e.key === 'x') useSkill();
-  if (e.key === 'c') switchSword();
+  const k = e.key.toLowerCase();
+  if (k === 'arrowleft' || k === 'a') input.left = true;
+  if (k === 'arrowright' || k === 'd') input.right = true;
+  if (k === 'arrowup' || k === 'w' || k === ' ') jump();
+  if (k === 'j' || k === 'z') attack();
+  if (k === 'k' || k === 'x') useSkill();
+  if (k === 'c') switchSword();
 });
 
 window.addEventListener('keyup', e => {
-  if (e.key === 'ArrowLeft' || e.key === 'a') input.left = false;
-  if (e.key === 'ArrowRight' || e.key === 'd') input.right = false;
+  const k = e.key.toLowerCase();
+  if (k === 'arrowleft' || k === 'a') input.left = false;
+  if (k === 'arrowright' || k === 'd') input.right = false;
 });
 
 function getSword() {
@@ -188,6 +199,36 @@ function upgradeSword() {
   }
 }
 
+function loadBest() {
+  try { return parseInt(localStorage.getItem('swordart_best') || '1', 10) || 1; } catch (e) { return 1; }
+}
+let bestWave = loadBest();
+
+function endRun() {
+  state.over = 150; // ~2.5 s de pantalla Game Over
+  if (state.wave > bestWave) {
+    bestWave = state.wave;
+    try { localStorage.setItem('swordart_best', String(bestWave)); } catch (e) {}
+  }
+  input.left = false;
+  input.right = false;
+}
+
+function resetRun() {
+  player.hp = player.maxHp;
+  player.x = 60;
+  player.vx = 0;
+  player.vy = 0;
+  player.hurt = 0;
+  state.wave = 1;
+  state.gold = 0;
+  state.swordLevel = 1;
+  state.upgradeCost = 15;
+  state.projectiles = [];
+  enemies = [];
+  spawnWave();
+}
+
 function spawnWave() {
   const isBoss = state.wave % 4 === 0;
   const count = isBoss ? 1 : 2 + Math.floor(state.wave * 0.7);
@@ -228,6 +269,11 @@ function spawnParticles(x, y, color, count) {
 }
 
 function update() {
+  if (state.over > 0) {
+    state.over--;
+    if (state.over === 0) resetRun();
+    return;
+  }
   state.frame++;
   if (input.left) { player.vx = -player.speed; player.facing = -1; }
   else if (input.right) { player.vx = player.speed; player.facing = 1; }
@@ -261,16 +307,19 @@ function update() {
     if (en.y >= GROUND_Y - en.h) { en.y = GROUND_Y - en.h; en.vy = 0; }
     if (en.hitFlash > 0) en.hitFlash--;
     if (player.x < en.x + en.w && player.x + player.w > en.x && player.y < en.y + en.h && player.y + player.h > en.y) {
-      player.hp -= en.isBoss ? 0.5 : 0.25;
-      if (player.hp <= 0) { player.hp = player.maxHp; state.wave = 1; state.gold = 0; state.swordLevel = 1; state.upgradeCost = 15; enemies = []; }
+      if (!state.over) {
+        player.hp -= en.isBoss ? 0.5 : 0.25;
+        player.hurt = 6;
+        if (player.hp <= 0) { player.hp = 0; endRun(); }
+      }
     }
   });
+  if (player.hurt > 0) player.hurt--;
 
   enemies = enemies.filter(en => en.hp > 0);
   if (enemies.length === 0) { state.wave++; spawnWave(); }
   state.particles.forEach(pt => { pt.x += pt.vx; pt.y += pt.vy; pt.life--; });
   state.particles = state.particles.filter(pt => pt.life > 0);
-  updateHUD();
 }
 
 function drawSprite(img, x, y, w, h, facing, flash = false) {
@@ -290,21 +339,18 @@ function drawSprite(img, x, y, w, h, facing, flash = false) {
 
 function draw() {
   ctx.clearRect(0, 0, W, H);
-  ctx.fillStyle = "#1a1c2c";
-  ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = "#fee761";
-  ctx.fillRect(250, 22, 16, 16);
-
-  ctx.fillStyle = "#262b44";
-  for (let i = 0; i < W; i += 64) {
-    ctx.beginPath();
-    ctx.moveTo(i, GROUND_Y); ctx.lineTo(i + 32, 85); ctx.lineTo(i + 64, GROUND_Y); ctx.fill();
+  const bg = sprites.bg;
+  if (bg && bg.complete && bg.naturalWidth !== 0) {
+    ctx.drawImage(bg, 0, 0, W, H);
+  } else {
+    // Fondo de respaldo si la imagen no cargó
+    ctx.fillStyle = "#1a1c2c";
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#3e8948";
+    ctx.fillRect(0, GROUND_Y, W, 4);
+    ctx.fillStyle = "#3a4466";
+    ctx.fillRect(0, GROUND_Y + 4, W, H - GROUND_Y);
   }
-
-  ctx.fillStyle = "#3e8948";
-  ctx.fillRect(0, GROUND_Y, W, 4);
-  ctx.fillStyle = "#3a4466";
-  ctx.fillRect(0, GROUND_Y + 4, W, H - GROUND_Y);
 
   enemies.forEach(en => {
     drawSprite(sprites[en.spriteKey], en.x, en.y, en.w, en.h, en.facing, en.hitFlash > 0);
@@ -314,6 +360,8 @@ function draw() {
 
   const isMoving = Math.abs(player.vx) > 0.1;
   const heroSprite = (isMoving && Math.floor(state.frame / 8) % 2 === 0) ? sprites.heroWalk : sprites.heroIdle;
+  ctx.save();
+  if (player.hurt > 0 && state.frame % 4 < 2) ctx.globalAlpha = 0.45;
   drawSprite(heroSprite, player.x, player.y, player.w, player.h, player.facing);
 
   const sword = getSword();
@@ -332,6 +380,7 @@ function draw() {
     ctx.fillRect(-2, -6, 12, 4);
   }
   ctx.restore();
+  ctx.restore(); // cierra el parpadeo de daño
 
   if (player.atkAnim > 0) {
     ctx.strokeStyle = sword.color;
@@ -343,14 +392,32 @@ function draw() {
   }
 
   state.projectiles.forEach(p => {
-    ctx.fillStyle = p.color;
-    ctx.fillRect(Math.floor(p.x), Math.floor(p.y), 10, 6);
+    const img = sprites.fireball;
+    if (img && img.complete && img.naturalWidth !== 0) {
+      drawSprite(img, p.x, p.y, 10, 6, p.vx < 0 ? -1 : 1);
+    } else {
+      ctx.fillStyle = p.color;
+      ctx.fillRect(Math.floor(p.x), Math.floor(p.y), 10, 6);
+    }
   });
 
   state.particles.forEach(pt => {
     ctx.fillStyle = pt.color;
     ctx.fillRect(Math.floor(pt.x), Math.floor(pt.y), 2, 2);
   });
+
+  if (state.over > 0) {
+    ctx.fillStyle = 'rgba(13, 14, 21, 0.72)';
+    ctx.fillRect(0, 0, W, H);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#e43b44';
+    ctx.font = 'bold 22px "Courier New", monospace';
+    ctx.fillText('GAME OVER', W / 2, 88);
+    ctx.fillStyle = '#fee761';
+    ctx.font = 'bold 11px "Courier New", monospace';
+    ctx.fillText(`Oleada ${state.wave}  -  Récord ${bestWave}`, W / 2, 108);
+    ctx.textAlign = 'left';
+  }
 }
 
 function updateHUD() {
@@ -369,8 +436,20 @@ function updateHUD() {
   if (costLabel) costLabel.innerText = `${state.upgradeCost}g`;
 }
 
-function loop() {
-  update();
+// Paso fijo de 60 updates/s: el juego va igual en pantallas de 60, 90 o 120 Hz
+const STEP = 1000 / 60;
+let lastTs = 0;
+let acc = 0;
+
+function loop(ts) {
+  if (!lastTs) lastTs = ts;
+  acc += Math.min(100, ts - lastTs);
+  lastTs = ts;
+  while (acc >= STEP) {
+    update();
+    acc -= STEP;
+  }
   draw();
+  updateHUD();
   requestAnimationFrame(loop);
 }
