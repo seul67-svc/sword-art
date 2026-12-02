@@ -13,7 +13,7 @@ const GRAVITY = 0.45;
 const sprites = {};
 const spriteFiles = {
   heroIdle: 'assets/hero_idle.png',
-  heroWalk: 'assets/assets/hero_walk.png',
+  heroWalk: 'assets/hero_walk.png',
   swordFast: 'assets/sword_fast.png',
   swordFire: 'assets/sword_fire.png',
   swordLightning: 'assets/sword_lightning.png',
