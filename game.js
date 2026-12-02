@@ -12,15 +12,15 @@ const GRAVITY = 0.45;
 
 const sprites = {};
 const spriteFiles = {
-  heroIdle: 'hero_idle.png',
-  heroWalk: 'hero_walk.png',
-  swordFast: 'sword_fast.png',
-  swordFire: 'sword_fire.png',
-  swordLightning: 'sword_lightning.png',
-  slime: 'enemy_slime.png',
-  skeleton: 'enemy_skeleton.png',
-  knight: 'enemy_knight.png',
-  boss: 'boss_demon.png'
+  heroIdle: 'assets/hero_idle.png',
+  heroWalk: 'assets/assets/hero_walk.png',
+  swordFast: 'assets/sword_fast.png',
+  swordFire: 'assets/sword_fire.png',
+  swordLightning: 'assets/sword_lightning.png',
+  slime: 'assets/enemy_slime.png',
+  skeleton: 'assets/enemy_skeleton.png',
+  knight: 'assets/enemy_knight.png',
+  boss: 'assets/boss_demon.png'
 };
 
 let loadedCount = 0;
@@ -39,66 +39,18 @@ for (let key in spriteFiles) {
 }
 
 const SWORDS = [
-  {
-    name: "Hoja Rápida",
-    spriteKey: "swordFast",
-    color: "#63c74d",
-    baseDmg: 14,
-    range: 24,
-    cooldown: 14,
-    skillCooldown: 150
-  },
-  {
-    name: "Mandoble Ígneo",
-    spriteKey: "swordFire",
-    color: "#e43b44",
-    baseDmg: 30,
-    range: 32,
-    cooldown: 30,
-    skillCooldown: 210
-  },
-  {
-    name: "Katana Rayo",
-    spriteKey: "swordLightning",
-    color: "#0095e9",
-    baseDmg: 20,
-    range: 28,
-    cooldown: 20,
-    skillCooldown: 180
-  }
+  { name: "Hoja Rápida", spriteKey: "swordFast", color: "#63c74d", baseDmg: 14, range: 24, cooldown: 14, skillCooldown: 150 },
+  { name: "Mandoble Ígneo", spriteKey: "swordFire", color: "#e43b44", baseDmg: 30, range: 32, cooldown: 30, skillCooldown: 210 },
+  { name: "Katana Rayo", spriteKey: "swordLightning", color: "#0095e9", baseDmg: 20, range: 28, cooldown: 20, skillCooldown: 180 }
 ];
 
-let state = {
-  gold: 0,
-  wave: 1,
-  upgradeCost: 15,
-  swordIdx: 0,
-  swordLevel: 1,
-  frame: 0,
-  projectiles: [],
-  particles: []
-};
+let state = { gold: 0, wave: 1, upgradeCost: 15, swordIdx: 0, swordLevel: 1, frame: 0, projectiles: [], particles: [] };
 
 const player = {
-  x: 60,
-  y: GROUND_Y - 16,
-  w: 16,
-  h: 16,
-  vx: 0,
-  vy: 0,
-  speed: 2.0,
-  jumpForce: -6.8,
-  grounded: true,
-  facing: 1,
-  hp: 100,
-  maxHp: 100,
-  atkTimer: 0,
-  atkAnim: 0,
-  skillTimer: 0
+  x: 60, y: GROUND_Y - 16, w: 16, h: 16, vx: 0, vy: 0, speed: 2.0, jumpForce: -6.8, grounded: true, facing: 1, hp: 100, maxHp: 100, atkTimer: 0, atkAnim: 0, skillTimer: 0
 };
 
 let enemies = [];
-
 const input = { left: false, right: false };
 
 function bindBtn(id, prop) {
@@ -114,16 +66,12 @@ bindBtn('btn-right', 'right');
 
 document.getElementById('btn-jump').addEventListener('touchstart', e => { e.preventDefault(); jump(); });
 document.getElementById('btn-jump').addEventListener('mousedown', jump);
-
 document.getElementById('btn-attack').addEventListener('touchstart', e => { e.preventDefault(); attack(); });
 document.getElementById('btn-attack').addEventListener('mousedown', attack);
-
 document.getElementById('btn-skill').addEventListener('touchstart', e => { e.preventDefault(); useSkill(); });
 document.getElementById('btn-skill').addEventListener('mousedown', useSkill);
-
 document.getElementById('btn-switch').addEventListener('touchstart', e => { e.preventDefault(); switchSword(); });
 document.getElementById('btn-switch').addEventListener('mousedown', switchSword);
-
 document.getElementById('btn-upgrade').addEventListener('touchstart', e => { e.preventDefault(); upgradeSword(); });
 document.getElementById('btn-upgrade').addEventListener('mousedown', upgradeSword);
 
@@ -143,10 +91,7 @@ window.addEventListener('keyup', e => {
 
 function getSword() {
   const s = SWORDS[state.swordIdx];
-  return {
-    ...s,
-    dmg: Math.floor(s.baseDmg * (1 + (state.swordLevel - 1) * 0.35))
-  };
+  return { ...s, dmg: Math.floor(s.baseDmg * (1 + (state.swordLevel - 1) * 0.35)) };
 }
 
 function jump() {
@@ -162,15 +107,10 @@ function attack() {
   const sword = getSword();
   player.atkTimer = sword.cooldown;
   player.atkAnim = 10;
-
   const hitCenterX = player.x + 8 + player.facing * (sword.range * 0.75);
   const hitCenterY = player.y + 8;
-
   enemies.forEach(en => {
-    const enCenterX = en.x + en.w / 2;
-    const enCenterY = en.y + en.h / 2;
-    if (Math.abs(enCenterX - hitCenterX) < sword.range + en.w / 2 &&
-        Math.abs(enCenterY - hitCenterY) < 22) {
+    if (Math.abs((en.x + en.w/2) - hitCenterX) < sword.range + en.w / 2 && Math.abs((en.y + en.h/2) - hitCenterY) < 22) {
       damageEnemy(en, sword.dmg);
       en.vx = player.facing * 2.5;
     }
@@ -181,30 +121,15 @@ function useSkill() {
   if (player.skillTimer > 0) return;
   const sword = getSword();
   player.skillTimer = sword.skillCooldown;
-
   if (state.swordIdx === 0) {
     player.x = Math.max(8, Math.min(W - 24, player.x + player.facing * 55));
     spawnParticles(player.x + 8, player.y + 8, "#63c74d", 14);
-    enemies.forEach(en => {
-      if (Math.abs((en.x + en.w/2) - (player.x + 8)) < 35) damageEnemy(en, sword.dmg * 1.6);
-    });
+    enemies.forEach(en => { if (Math.abs((en.x + en.w/2) - (player.x + 8)) < 35) damageEnemy(en, sword.dmg * 1.6); });
   } else if (state.swordIdx === 1) {
-    state.projectiles.push({
-      x: player.x + (player.facing === 1 ? 16 : -8),
-      y: player.y + 4,
-      vx: player.facing * 4.2,
-      dmg: sword.dmg * 2.2,
-      color: "#feae34",
-      life: 60
-    });
+    state.projectiles.push({ x: player.x + (player.facing === 1 ? 16 : -8), y: player.y + 4, vx: player.facing * 4.2, dmg: sword.dmg * 2.2, color: "#feae34", life: 60 });
   } else if (state.swordIdx === 2) {
     spawnParticles(player.x + 8, player.y + 8, "#0095e9", 22);
-    enemies.forEach(en => {
-      if (Math.abs((en.x + en.w/2) - (player.x + 8)) < 65) {
-        damageEnemy(en, sword.dmg * 1.9);
-        en.vy = -3.5;
-      }
-    });
+    enemies.forEach(en => { if (Math.abs((en.x + en.w/2) - (player.x + 8)) < 65) { damageEnemy(en, sword.dmg * 1.9); en.vy = -3.5; } });
   }
 }
 
@@ -229,41 +154,20 @@ function spawnWave() {
   const isBoss = state.wave % 4 === 0;
   const count = isBoss ? 1 : 2 + Math.floor(state.wave * 0.7);
   const tier = Math.floor((state.wave - 1) / 2);
-
   for (let i = 0; i < count; i++) {
     const fromRight = Math.random() > 0.35;
     const spawnX = fromRight ? W + i * 28 : -20 - i * 28;
-
     let spriteKey = 'slime';
     let evoName = 'Slimes';
-    if (isBoss) {
-      spriteKey = 'boss';
-      evoName = 'JEFE DEMONIO';
-    } else if (tier >= 2) {
-      spriteKey = 'knight';
-      evoName = 'Caballeros Oscuros';
-    } else if (tier === 1) {
-      spriteKey = 'skeleton';
-      evoName = 'Esqueletos';
-    }
-
+    if (isBoss) { spriteKey = 'boss'; evoName = 'JEFE DEMONIO'; }
+    else if (tier >= 2) { spriteKey = 'knight'; evoName = 'Caballeros Oscuros'; }
+    else if (tier === 1) { spriteKey = 'skeleton'; evoName = 'Esqueletos'; }
     document.getElementById('evo-label').innerText = evoName;
-
     const size = isBoss ? 24 : 16;
     enemies.push({
-      x: spawnX,
-      y: GROUND_Y - size,
-      w: size,
-      h: size,
-      vx: 0,
-      vy: 0,
-      spriteKey,
-      isBoss,
-      hp: (isBoss ? 160 : 28) * (1 + state.wave * 0.3),
-      maxHp: (isBoss ? 160 : 28) * (1 + state.wave * 0.3),
-      speed: (isBoss ? 0.55 : 0.85) + Math.min(0.8, tier * 0.12),
-      facing: fromRight ? -1 : 1,
-      hitFlash: 0
+      x: spawnX, y: GROUND_Y - size, w: size, h: size, vx: 0, vy: 0, spriteKey, isBoss,
+      hp: (isBoss ? 160 : 28) * (1 + state.wave * 0.3), maxHp: (isBoss ? 160 : 28) * (1 + state.wave * 0.3),
+      speed: (isBoss ? 0.55 : 0.85) + Math.min(0.8, tier * 0.12), facing: fromRight ? -1 : 1, hitFlash: 0
     });
   }
 }
@@ -280,38 +184,20 @@ function damageEnemy(en, dmg) {
 
 function spawnParticles(x, y, color, count) {
   for (let i = 0; i < count; i++) {
-    state.particles.push({
-      x, y,
-      vx: (Math.random() - 0.5) * 3.5,
-      vy: (Math.random() - 0.8) * 3.5,
-      life: 16,
-      color
-    });
+    state.particles.push({ x, y, vx: (Math.random() - 0.5) * 3.5, vy: (Math.random() - 0.8) * 3.5, life: 16, color });
   }
 }
 
 function update() {
   state.frame++;
-
-  if (input.left) {
-    player.vx = -player.speed;
-    player.facing = -1;
-  } else if (input.right) {
-    player.vx = player.speed;
-    player.facing = 1;
-  } else {
-    player.vx = 0;
-  }
+  if (input.left) { player.vx = -player.speed; player.facing = -1; }
+  else if (input.right) { player.vx = player.speed; player.facing = 1; }
+  else { player.vx = 0; }
 
   player.x = Math.max(4, Math.min(W - player.w - 4, player.x + player.vx));
-
   player.vy += GRAVITY;
   player.y += player.vy;
-  if (player.y >= GROUND_Y - player.h) {
-    player.y = GROUND_Y - player.h;
-    player.vy = 0;
-    player.grounded = true;
-  }
+  if (player.y >= GROUND_Y - player.h) { player.y = GROUND_Y - player.h; player.vy = 0; player.grounded = true; }
 
   if (player.atkTimer > 0) player.atkTimer--;
   if (player.atkAnim > 0) player.atkAnim--;
@@ -321,10 +207,7 @@ function update() {
     p.x += p.vx;
     p.life--;
     enemies.forEach(en => {
-      if (p.x > en.x && p.x < en.x + en.w && p.y > en.y && p.y < en.y + en.h) {
-        damageEnemy(en, p.dmg);
-        p.life = 0;
-      }
+      if (p.x > en.x && p.x < en.x + en.w && p.y > en.y && p.y < en.y + en.h) { damageEnemy(en, p.dmg); p.life = 0; }
     });
   });
   state.projectiles = state.projectiles.filter(p => p.life > 0);
@@ -334,43 +217,20 @@ function update() {
     en.facing = dir;
     en.vx = en.vx * 0.8 + dir * en.speed * 0.2;
     en.x += en.vx;
-
     en.vy += GRAVITY;
     en.y += en.vy;
-    if (en.y >= GROUND_Y - en.h) {
-      en.y = GROUND_Y - en.h;
-      en.vy = 0;
-    }
-
+    if (en.y >= GROUND_Y - en.h) { en.y = GROUND_Y - en.h; en.vy = 0; }
     if (en.hitFlash > 0) en.hitFlash--;
-
-    if (player.x < en.x + en.w && player.x + player.w > en.x &&
-        player.y < en.y + en.h && player.y + player.h > en.y) {
+    if (player.x < en.x + en.w && player.x + player.w > en.x && player.y < en.y + en.h && player.y + player.h > en.y) {
       player.hp -= en.isBoss ? 0.5 : 0.25;
-      if (player.hp <= 0) {
-        player.hp = player.maxHp;
-        state.wave = 1;
-        state.gold = 0;
-        state.swordLevel = 1;
-        state.upgradeCost = 15;
-        enemies = [];
-      }
+      if (player.hp <= 0) { player.hp = player.maxHp; state.wave = 1; state.gold = 0; state.swordLevel = 1; state.upgradeCost = 15; enemies = []; }
     }
   });
 
   enemies = enemies.filter(en => en.hp > 0);
-  if (enemies.length === 0) {
-    state.wave++;
-    spawnWave();
-  }
-
-  state.particles.forEach(pt => {
-    pt.x += pt.vx;
-    pt.y += pt.vy;
-    pt.life--;
-  });
+  if (enemies.length === 0) { state.wave++; spawnWave(); }
+  state.particles.forEach(pt => { pt.x += pt.vx; pt.y += pt.vy; pt.life--; });
   state.particles = state.particles.filter(pt => pt.life > 0);
-
   updateHUD();
 }
 
@@ -385,20 +245,15 @@ function drawSprite(img, x, y, w, h, facing, flash = false) {
 
 function draw() {
   ctx.clearRect(0, 0, W, H);
-
   ctx.fillStyle = "#1a1c2c";
   ctx.fillRect(0, 0, W, H);
-
   ctx.fillStyle = "#fee761";
   ctx.fillRect(250, 22, 16, 16);
 
   ctx.fillStyle = "#262b44";
   for (let i = 0; i < W; i += 64) {
     ctx.beginPath();
-    ctx.moveTo(i, GROUND_Y);
-    ctx.lineTo(i + 32, 85);
-    ctx.lineTo(i + 64, GROUND_Y);
-    ctx.fill();
+    ctx.moveTo(i, GROUND_Y); ctx.lineTo(i + 32, 85); ctx.lineTo(i + 64, GROUND_Y); ctx.fill();
   }
 
   ctx.fillStyle = "#3e8948";
@@ -408,11 +263,8 @@ function draw() {
 
   enemies.forEach(en => {
     drawSprite(sprites[en.spriteKey], en.x, en.y, en.w, en.h, en.facing, en.hitFlash > 0);
-
-    ctx.fillStyle = "#000";
-    ctx.fillRect(en.x, en.y - 5, en.w, 3);
-    ctx.fillStyle = "#e43b44";
-    ctx.fillRect(en.x, en.y - 5, en.w * (en.hp / en.maxHp), 3);
+    ctx.fillStyle = "#000"; ctx.fillRect(en.x, en.y - 5, en.w, 3);
+    ctx.fillStyle = "#e43b44"; ctx.fillRect(en.x, en.y - 5, en.w * (en.hp / en.maxHp), 3);
   });
 
   const isMoving = Math.abs(player.vx) > 0.1;
@@ -425,12 +277,8 @@ function draw() {
   const handY = Math.floor(player.y + 9);
   ctx.translate(handX, handY);
   if (player.facing === -1) ctx.scale(-1, 1);
-
-  if (player.atkAnim > 0) {
-    ctx.rotate(Math.PI / 2.2);
-  } else {
-    ctx.rotate(-Math.PI / 6);
-  }
+  if (player.atkAnim > 0) ctx.rotate(Math.PI / 2.2);
+  else ctx.rotate(-Math.PI / 6);
   ctx.drawImage(sprites[sword.spriteKey], -2, -14, 16, 16);
   ctx.restore();
 
