@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Sword Art</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="game-wrapper">
+    <div id="hud">
+      <div class="hud-left">
+        <div class="bar-label">HP <span id="hp-val">100/100</span></div>
+        <div class="hp-bar-bg"><div id="hp-fill"></div></div>
+      </div>
+      <div class="hud-center">
+        <div id="wave-label">OLEADA 1</div>
+        <div id="evo-label">Slimes</div>
+      </div>
+      <div class="hud-right">
+        <div id="gold-label">ORO: 0</div>
+        <div id="sword-label">Hoja Rápida Lv.1</div>
+      </div>
+    </div>
+
+    <canvas id="gameCanvas"></canvas>
+
+    <div id="controls">
+      <div class="move-pad">
+        <button id="btn-left" class="ctrl-btn">◀</button>
+        <button id="btn-right" class="ctrl-btn">▶</button>
+      </div>
+
+      <div class="action-pad">
+        <button id="btn-upgrade" class="act-btn gold">FORJA<br><span id="cost-label">15g</span></button>
+        <button id="btn-switch" class="act-btn purple">ARMA</button>
+        <button id="btn-jump" class="act-btn blue">SALTO</button>
+        <button id="btn-skill" class="act-btn orange">HAB</button>
+        <button id="btn-attack" class="act-btn red">ATK</button>
+      </div>
+    </div>
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>
