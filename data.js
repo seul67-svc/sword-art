@@ -406,6 +406,7 @@ const SPRITE_FILES = {
   heroWalk1: 'assets/hero_walk1.png',
   heroWalk2: 'assets/hero_walk2.png',
   heroJump: 'assets/hero_jump.png',
+  heroAttack: 'assets/hero_attack.png',
   fireball: 'assets/projectile_fire.png',
   bg1: 'assets/bg_world1.png',
   bg2: 'assets/bg_world2.png',

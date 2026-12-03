@@ -148,7 +148,7 @@ function newPlayer() {
   return {
     x: 60, z: 0, vx: 0, vz: 0, face: 1, hp: 100, maxHp: 100, onGround: true, coyote: 0, jumpBuf: 0,
     atkCd: 0, swing: -1, swingHit: false, skillCd: 0, inv: 0, hurt: 0, dash: 0, slow: 0, sx: 1, sy: 1,
-    t: 0, step: 0, wasGround: true, castT: 0
+    t: 0, step: 0, wasGround: true, castT: 0, combo: 0
   };
 }
 
@@ -826,7 +826,7 @@ function atkCooldown() {
 function tryAttack() {
   const p = state.p;
   if (p.atkCd > 0 || p.dash > 0 || mode !== 'play') return;
-  p.swing = 0; p.swingHit = false;
+  p.swing = 0; p.swingHit = false; p.combo = (p.combo || 0) ^ 1;
   p.atkCd = atkCooldown();
   p.vx += p.face * 0.9;
   p.sx = 1.1; p.sy = 0.92;
@@ -942,8 +942,8 @@ function updatePlayer() {
   if ((keys.j || keys.z || touch.attack) && p.atkCd <= 0) tryAttack();
   if (p.swing >= 0) {
     p.swing++;
-    if (p.swing === 4 && !p.swingHit) { p.swingHit = true; swingDamage(); }
-    if (p.swing > 12) p.swing = -1;
+    if (p.swing === 5 && !p.swingHit) { p.swingHit = true; swingDamage(); p.vx += p.face * 1.1; }
+    if (p.swing > 15) p.swing = -1;
   }
   p.sx += (1 - p.sx) * 0.2; p.sy += (1 - p.sy) * 0.2;
   Object.keys(state.buffs).forEach(k => { if (state.buffs[k] > 0) state.buffs[k]--; });
@@ -1185,46 +1185,136 @@ function drawBackground() {
   }
 }
 
+/* ---------- animación del héroe ---------- */
+const HERO_STEP = ['heroWalk1', 'heroIdle', 'heroWalk2', 'heroIdle'];
+const easeOut = k => 1 - Math.pow(1 - k, 2.2);
+const easeIn = k => k * k;
+const lerp = (a, b, k) => a + (b - a) * k;
+/* claves [t, manoX, manoY, rotEspada] con interpolación entre ellas */
+const KEYS_A = [[0, 3.5, -7, -0.25], [4, 1.0, -11.5, -2.0], [9, 6.8, -5.2, 1.0], [15, 3.6, -7, -0.25]];
+const KEYS_B = [[0, 3.5, -7, -0.25], [4, 4.8, -3.2, 1.25], [9, 5.6, -11.5, -1.95], [15, 3.6, -7, -0.25]];
+function sampleKeys(keys, t) {
+  for (let i = 0; i < keys.length - 1; i++) {
+    const a = keys[i], b = keys[i + 1];
+    if (t <= b[0]) {
+      let k = (t - a[0]) / (b[0] - a[0]);
+      k = i === 1 ? easeOut(k) : i === 0 ? easeIn(k) : k * k * (3 - 2 * k);
+      return { x: lerp(a[1], b[1], k), y: lerp(a[2], b[2], k), r: lerp(a[3], b[3], k) };
+    }
+  }
+  const l = keys[keys.length - 1];
+  return { x: l[1], y: l[2], r: l[3] };
+}
+
+function heroPose(p) {
+  const pose = { frame: 'heroIdle', dx: 0, dy: 0, lean: 0, sx: 1, sy: 1, hx: 3.5, hy: -7, rot: -0.25 };
+  const moving = Math.abs(p.vx) > 0.3;
+  const breath = Math.sin(p.t * 0.07);
+  if (p.dash > 0) {
+    pose.frame = 'heroAttack'; pose.lean = 0.4; pose.sx = 1.12; pose.sy = 0.9; pose.hx = 6; pose.hy = -7.5; pose.rot = 0.85; pose.dx = 1;
+  } else if (p.swing >= 0) {
+    const s = p.swing, sk = sampleKeys(p.combo ? KEYS_B : KEYS_A, s);
+    pose.hx = sk.x; pose.hy = sk.y; pose.rot = sk.r;
+    pose.frame = 'heroAttack';
+    if (s < 4) { pose.dx = -0.2 * s; pose.lean = -0.03 * s; }
+    else if (s < 10) { const k = Math.min(1, (s - 4) / 3); pose.dx = lerp(-0.8, 1.8, k); pose.lean = lerp(-0.12, 0.16, k); pose.sx = 1 + 0.06 * k; pose.sy = 1 - 0.04 * k; }
+    else { const k = (s - 10) / 5; pose.dx = lerp(1.8, 0, k); pose.lean = lerp(0.16, 0, k); }
+  } else if (p.castT > 0) {
+    pose.frame = 'heroAttack'; pose.hx = 3.2; pose.hy = -12.5; pose.rot = -1.15; pose.lean = -0.06; pose.sy = 1.04;
+  } else if (!p.onGround) {
+    pose.frame = 'heroJump';
+    if (p.vz > 0) { pose.hx = 3.6; pose.hy = -10; pose.rot = -0.8; pose.sy = 1.06; pose.lean = -0.04; }
+    else { pose.hx = 3.2; pose.hy = -8.5; pose.rot = -0.05; pose.lean = 0.06; pose.sy = 1.03; }
+  } else if (moving) {
+    const ph = p.step;
+    pose.frame = HERO_STEP[Math.floor(ph) % 4];
+    const w = Math.sin(ph * Math.PI / 2);
+    pose.dy = -Math.abs(Math.cos(ph * Math.PI / 2)) * 0.5;
+    pose.lean = 0.07;
+    pose.hx = 3.6 + w * 0.5; pose.hy = -7 + Math.abs(w) * -0.5; pose.rot = -0.25 + w * 0.14;
+  } else {
+    pose.sy = 1 + breath * 0.012; pose.hy = -7 + breath * 0.25; pose.rot = -0.25 + breath * 0.04;
+  }
+  if (p.hurt > 6) { pose.lean = -0.25; pose.hx = 2; pose.hy = -5; pose.rot = 0.4; pose.frame = 'heroIdle'; }
+  return pose;
+}
+
+/* píxeles cuadrados en línea (estilo pixel-art) */
+function pixLine(x0, y0, x1, y1, size, color) {
+  const d = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.ceil(d / 0.25));
+  ctx.fillStyle = color;
+  for (let i = 0; i <= n; i++) {
+    const k = i / n;
+    ctx.fillRect(sn(lerp(x0, x1, k) - size / 2), sn(lerp(y0, y1, k) - size / 2), size, size);
+  }
+}
+
+function drawArm(hx, hy) {
+  const S = { x: 1.9, y: -9.3 }, L1 = 2.5, L2 = 2.7;
+  let dx = hx - S.x, dy = hy - S.y;
+  let d = Math.hypot(dx, dy);
+  const dm = L1 + L2 - 0.05;
+  if (d > dm) { hx = S.x + dx / d * dm; hy = S.y + dy / d * dm; dx = hx - S.x; dy = hy - S.y; d = dm; }
+  d = Math.max(d, 0.8);
+  const a = (d * d + L1 * L1 - L2 * L2) / (2 * d), h = Math.sqrt(Math.max(0, L1 * L1 - a * a));
+  const ux = dx / d, uy = dy / d;
+  let ex = S.x + ux * a - uy * h, ey = S.y + uy * a + ux * h;       // codo
+  const ex2 = S.x + ux * a + uy * h, ey2 = S.y + uy * a - ux * h;
+  if (ey2 > ey) { ex = ex2; ey = ey2; }                              // el codo apunta hacia abajo
+  const OUT = '#1a1c2c';
+  pixLine(S.x, S.y, ex, ey, 1.75, OUT); pixLine(ex, ey, hx, hy, 1.75, OUT);
+  pixLine(S.x, S.y, ex, ey, 1.25, '#e5d7aa');
+  pixLine(ex, ey, hx, hy, 1.25, '#7a4a2d');
+  pixLine(ex, ey, lerp(ex, hx, 0.45), lerp(ey, hy, 0.45), 0.5, '#c9a063');
+  // puño enguantado sobre la empuñadura
+  ctx.fillStyle = OUT; ctx.fillRect(sn(hx - 1.25), sn(hy - 1.25), 2.5, 2.5);
+  ctx.fillStyle = '#5a3420'; ctx.fillRect(sn(hx - 1), sn(hy - 1), 2, 2);
+  ctx.fillStyle = '#8a5230'; ctx.fillRect(sn(hx - 1), sn(hy - 1), 1, 0.75);
+}
+
 function drawHero() {
   const p = state.p;
   if (mode === 'dead') return;
-  let key = 'heroIdle';
-  if (!p.onGround) key = 'heroJump';
-  else if (Math.abs(p.vx) > 0.35) key = ['heroWalk1', 'heroIdle', 'heroWalk2', 'heroIdle'][Math.floor(p.t / 7) % 4];
-  const img = IMG[key];
-  const bob = p.onGround && Math.abs(p.vx) < 0.35 ? Math.sin(p.t * 0.08) * 0.35 : 0;
+  if (p.onGround && Math.abs(p.vx) > 0.3) p.step += Math.abs(p.vx) * 0.5; else if (p.onGround) p.step = Math.round(p.step / 2) * 2 % 4;
+  const pose = heroPose(p);
+  const img = IMG[pose.frame];
   const x = sn(p.x), y = sn(FLOOR - p.z);
   drawShadow(p.x, 12, p.z);
+  // imágenes residuales del impulso
+  if (p.dash > 0 && okImg(img)) {
+    for (let i = 1; i <= 3; i++) {
+      ctx.save(); ctx.globalAlpha = 0.28 / i; ctx.translate(x - p.face * i * 5, y); ctx.scale(p.face, 1);
+      ctx.drawImage(getTint(img, '#bfe3ff'), -8, -16, 16, 16); ctx.restore();
+    }
+  }
   if (p.inv > 0 && Math.floor(p.inv / 3) % 2 === 0 && p.hurt <= 0) ctx.globalAlpha = 0.55;
   ctx.save();
-  ctx.translate(x, y + bob);
-  ctx.scale(p.face * p.sx, p.sy);
-  const hand = { x: 3, y: -6 };
-  // espada detrás durante el reposo, delante al golpear
-  const drawSword = () => {
-    const sw = curSword(), si = IMG[sw.sprite];
-    if (!okImg(si)) return;
-    ctx.save();
-    ctx.translate(hand.x, hand.y);
-    let rot = -0.35;
-    if (p.swing >= 0) { const k = clamp(p.swing / 9, 0, 1); rot = -1.1 + 2.4 * (1 - Math.pow(1 - k, 2)); }
-    else if (p.castT > 0) rot = -1.2;
-    else if (!p.onGround) rot = -0.1;
-    ctx.rotate(rot);
-    const S = 15, pv = (typeof SWORD_PIV !== 'undefined' && SWORD_PIV[sw.sprite]) || { px: 0.28, py: 0.75 };
-    ctx.drawImage(si, -S * pv.px, -S * pv.py, S, S);
-    ctx.restore();
-    if (p.swing >= 0 && p.swing < 10) {
-      const k = p.swing / 10;
-      ctx.save(); ctx.globalAlpha = 0.65 * (1 - k); ctx.strokeStyle = sw.color; ctx.lineWidth = 2.4 * (1 - k * 0.5);
-      ctx.beginPath(); ctx.arc(hand.x - 1, hand.y, 17, -1.7, -1.7 + 2.9 * Math.min(1, k * 1.5)); ctx.stroke(); ctx.restore();
-    }
-  };
+  ctx.translate(x + p.face * pose.dx, y + pose.dy);
+  ctx.scale(p.face * p.sx * pose.sx, p.sy * pose.sy);
+  ctx.rotate(pose.lean);
   if (okImg(img)) {
     ctx.drawImage(img, -8, -16, 16, 16);
     if (p.hurt > 0) { ctx.globalAlpha = 0.6; ctx.drawImage(getTint(img, '#ff4040'), -8, -16, 16, 16); ctx.globalAlpha = 1; }
   }
-  drawSword();
+  // espada en la mano
+  const sw = curSword(), si = IMG[sw.sprite];
+  if (okImg(si)) {
+    ctx.save();
+    ctx.translate(pose.hx, pose.hy);
+    ctx.rotate(pose.rot);
+    const S = 15, pv = (typeof SWORD_PIV !== 'undefined' && SWORD_PIV[sw.sprite]) || { px: 0.28, py: 0.75 };
+    ctx.drawImage(si, -S * pv.px, -S * pv.py, S, S);
+    ctx.restore();
+  }
+  drawArm(pose.hx, pose.hy);
+  // estela del tajo
+  if (p.swing >= 4 && p.swing < 11) {
+    const k = (p.swing - 4) / 6, A = p.combo ? [1.0, -2.4] : [-2.5, 0.5];
+    const head = lerp(A[0], A[1], k), tail = lerp(A[0], A[1], Math.max(0, k - 0.55));
+    ctx.save(); ctx.globalAlpha = 0.75 * (1 - k * 0.7); ctx.strokeStyle = sw.color; ctx.lineWidth = 2.6 * (1 - k * 0.5);
+    ctx.beginPath(); ctx.arc(2.5, -6.5, 16.5, tail, head, A[1] < A[0]); ctx.stroke();
+    ctx.globalAlpha *= 0.45; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.arc(2.5, -6.5, 15, tail, head, A[1] < A[0]); ctx.stroke(); ctx.restore();
+  }
   ctx.restore();
   ctx.globalAlpha = 1;
 }
