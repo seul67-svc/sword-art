@@ -42,6 +42,9 @@ function loadSave() {
     const raw = localStorage.getItem(SAVE_KEY);
     if (raw) {
       const s = JSON.parse(raw);
+      // la espada 'magma' pasó a llamarse 'star' (Estrella Ardiente)
+      ['owned', 'levels', 'stats'].forEach(k => { if (s[k] && s[k].magma !== undefined) { s[k].star = s[k].magma; delete s[k].magma; } });
+      if (s.equipped === 'magma') s.equipped = 'star';
       d.gold = Math.max(0, Math.floor(num(s.gold, 0)));
       d.stones = Math.max(0, Math.floor(num(s.stones, 0)));
       SWORDS.forEach(w => {

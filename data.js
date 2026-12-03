@@ -32,7 +32,7 @@ const SWORDS = [
     skillDesc: 'Te lanzas hacia delante atravesando enemigos (160% de daño). Eres invulnerable durante el impulso.'
   },
   {
-    id: 'fire', name: 'Mandoble Ígneo', sprite: 'sword_fire', color: '#ef7d57', cat: 'elemental',
+    id: 'fire', name: 'Mandoble Ígneo', sprite: 'sword_magma', color: '#ef7d57', cat: 'elemental',
     baseDmg: 30, range: 32, cooldown: 30, skillCooldown: 210, skillMult: 2.2, upBase: 30, skill: 'fireball',
     skillName: 'Bola de Fuego',
     skillDesc: 'Lanza una bola de fuego que explota al impactar (220% de daño y explosión en área).'
@@ -74,10 +74,10 @@ const SWORDS = [
     skillDesc: 'Congela a los enemigos cercanos durante casi 2 s (170% de daño y reciben +25% de daño mientras estén congelados).'
   },
   {
-    id: 'magma', name: 'Cortamagma', sprite: 'sword_magma', color: '#ef7d57', cat: 'legendaria',
+    id: 'star', name: 'Estrella Ardiente', sprite: 'sword_fire', color: '#ffcd75', cat: 'legendaria',
     baseDmg: 48, range: 34, cooldown: 30, skillCooldown: 250, skillMult: 2.4, upBase: 120, skill: 'quake',
-    skillName: 'Erupción',
-    skillDesc: 'Golpeas el suelo y brota magma en línea delante de ti (240% de daño) dejando el suelo ardiendo.'
+    skillName: 'Estallido Estelar',
+    skillDesc: 'Pilares de fuego estallan en línea delante de ti (240% de daño) y dejan el suelo ardiendo.'
   },
   {
     id: 'cosmic', name: 'Espada Estelar', sprite: 'sword_cosmic', color: '#7a6bd6', cat: 'ancestral',
