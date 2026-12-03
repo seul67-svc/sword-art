@@ -1261,9 +1261,10 @@ function heroPose(p) {
    Así las espadas y brazos girados conservan píxeles nítidos y a la misma escala (64x64). */
 const ROT_STEP = Math.PI / 36;           // 5 grados
 const rotCache = new Map();
-function rotSprite(img, key, angle, pvx, pvy, work) {
+function rotSprite(img, key, angle, pvx, pvy, work, f) {
+  f = f || 1;
   const step = Math.round(angle / ROT_STEP);
-  const ck = key + '|' + step;
+  const ck = key + '|' + step + '|' + f;
   let c = rotCache.get(ck);
   if (c) return c;
   const SS = 3, iw = img.naturalWidth, ih = img.naturalHeight;
@@ -1273,7 +1274,7 @@ function rotSprite(img, key, angle, pvx, pvy, work) {
   g.imageSmoothingEnabled = false;
   g.translate(work * SS / 2, work * SS / 2);
   g.rotate(step * ROT_STEP);
-  g.drawImage(img, -pvx * iw * SS, -pvy * ih * SS, iw * SS, ih * SS);
+  g.drawImage(img, -pvx * iw * SS * f, -pvy * ih * SS * f, iw * SS * f, ih * SS * f);
   c = document.createElement('canvas');
   c.width = c.height = work;
   const o = c.getContext('2d');
@@ -1283,12 +1284,13 @@ function rotSprite(img, key, angle, pvx, pvy, work) {
   return c;
 }
 /* dibuja un sprite girado con su pivote en (x,y) (unidades lógicas) */
-function drawRot(img, key, angle, pvx, pvy, work, x, y) {
-  const c = rotSprite(img, key, angle, pvx, pvy, work);
+function drawRot(img, key, angle, pvx, pvy, work, x, y, f) {
+  const c = rotSprite(img, key, angle, pvx, pvy, work, f);
   const s = work / SCALE;
   ctx.drawImage(c, sn(x) - s / 2, sn(y) - s / 2, s, s);
 }
 
+const SWORD_SCALE = 0.62;                // el sprite es 64x64; en mano se dibuja más pequeño
 const ARM_L1 = 2.4, ARM_L2 = 2.6;        // manga y antebrazo+puño (tamaño real del sprite del héroe)
 const ARM_S = { x: 1.9, y: -9.3 };
 function clampHand(hx, hy) {
@@ -1344,15 +1346,15 @@ function drawHero() {
   const sw = curSword(), si = IMG[sw.sprite];
   if (okImg(si)) {
     const pv = (typeof SWORD_PIV !== 'undefined' && SWORD_PIV[sw.sprite]) || { px: 0.28, py: 0.75 };
-    drawRot(si, sw.sprite, pose.rot, pv.px, pv.py, 176, hx, hy);
+    drawRot(si, sw.sprite, pose.rot, pv.px, pv.py, 128, hx, hy, SWORD_SCALE);
   }
   drawArm(hx, hy);
   if (p.swing >= 4 && p.swing < 11) {
     const k = (p.swing - 4) / 6, A = p.combo ? [1.0, -2.4] : [-2.5, 0.5];
     const head = lerp(A[0], A[1], k), tail = lerp(A[0], A[1], Math.max(0, k - 0.55));
     ctx.save(); ctx.globalAlpha = 0.75 * (1 - k * 0.7); ctx.strokeStyle = sw.color; ctx.lineWidth = 2.6 * (1 - k * 0.5);
-    ctx.beginPath(); ctx.arc(2.5, -6.5, 17, tail, head, A[1] < A[0]); ctx.stroke();
-    ctx.globalAlpha *= 0.45; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.arc(2.5, -6.5, 15.5, tail, head, A[1] < A[0]); ctx.stroke(); ctx.restore();
+    ctx.beginPath(); ctx.arc(2.5, -7.5, 12, tail, head, A[1] < A[0]); ctx.stroke();
+    ctx.globalAlpha *= 0.45; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.arc(2.5, -7.5, 11, tail, head, A[1] < A[0]); ctx.stroke(); ctx.restore();
   }
   ctx.restore();
   ctx.globalAlpha = 1;
