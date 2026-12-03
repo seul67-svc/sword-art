@@ -32,7 +32,7 @@ function defaultSave() {
     v: 3, gold: 0, stones: 0,
     owned: { katana: true }, levels: { katana: 1 }, equipped: 'katana',
     stats: {}, kills: {}, cleared: WORLDS.map(() => 0),
-    bestWave: 0, deaths: 0, totalKills: 0, chests: 0, sel: { world: 0, stage: 0 }
+    bestWave: 0, deaths: 0, totalKills: 0, chests: 0, sel: { world: 0, stage: 0 }, pending: []
   };
 }
 
@@ -54,6 +54,7 @@ function loadSave() {
       if (s.equipped && d.owned[s.equipped]) d.equipped = s.equipped;
       ENEMY_ORDER.forEach(k => { const n = Math.floor(num(s.kills && s.kills[k], 0)); if (n > 0) d.kills[k] = n; });
       d.cleared = WORLDS.map((w, i) => clamp(Math.floor(num(s.cleared && s.cleared[i], 0)), 0, w.stages.length));
+      if (Array.isArray(s.pending)) d.pending = s.pending.filter(k => BUFFS[k]).slice(0, 6);
       d.bestWave = num(s.bestWave, 0); d.deaths = num(s.deaths, 0);
       d.totalKills = num(s.totalKills, 0); d.chests = num(s.chests, 0);
       if (s.sel) d.sel = { world: clamp(num(s.sel.world, 0), 0, WORLDS.length - 1), stage: Math.max(0, num(s.sel.stage, 0)) };
@@ -164,6 +165,8 @@ function startRun(world, stage) {
     fx: [], ghosts: [], hitstop: 0, shake: 0, t: 0, buffs: {}, boss: null, runGold: 0, runKills: 0, maxAlive: 4,
     ambientT: 0, flash: 0, bossIntro: 0
   };
+  save.pending.forEach(k => { state.buffs[k] = BUFFS[k].time; });
+  save.pending = [];
   mode = 'play';
   beginWave();
   Game.hudForce = true;
@@ -467,19 +470,23 @@ function rollWeighted(map) {
   return ks[0];
 }
 
-function openChest(kind, x) {
+function openChest(kind, x, shop) {
   const c = CHESTS[kind];
   const lines = [];
+  const inRun = !shop && !!state;
   const g = randi(c.gold[0], c.gold[1]);
-  addGold(g, x, 20);
+  if (inRun) addGold(g, x, 20); else { save.gold += g; }
   lines.push({ icon: 'coin', text: '+' + g + ' monedas' });
   if (c.stones[1] > 0) {
     const n = randi(c.stones[0], c.stones[1]);
     if (n > 0) { save.stones += n; lines.push({ icon: 'stone', text: '+' + n + ' piedra' + (n > 1 ? 's' : '') + ' de mejora' }); }
   }
-  if (Math.random() < c.potion) { healPlayer(40); lines.push({ icon: 'potion', text: 'Poción: +40 de vida' }); }
+  if (Math.random() < c.potion) {
+    if (inRun) { healPlayer(40); lines.push({ icon: 'potion', text: 'Poción: +40 de vida' }); }
+    else { save.gold += 15; lines.push({ icon: 'potion', text: 'Poción vendida: +15 monedas' }); }
+  }
+  let sword = null;
   if (c.sword && Math.random() < c.sword.p) {
-    // categorías con espadas aún sin tener
     const avail = {};
     Object.keys(c.sword.cats).forEach(cat => { if (SWORDS.some(s => s.cat === cat && !save.owned[s.id])) avail[cat] = c.sword.cats[cat]; });
     if (Object.keys(avail).length) {
@@ -487,6 +494,7 @@ function openChest(kind, x) {
       const pool = SWORDS.filter(s => s.cat === cat && !save.owned[s.id]);
       const sw = pool[randi(0, pool.length - 1)];
       save.owned[sw.id] = true;
+      sword = sw;
       lines.push({ icon: 'sword', sprite: sw.sprite, text: '¡Nueva espada! ' + sw.name + ' (' + SWORD_CATS[sw.cat].name + ')', big: true });
     } else {
       save.stones += 2; lines.push({ icon: 'stone', text: 'Espadas repetidas: +2 piedras' });
@@ -494,15 +502,23 @@ function openChest(kind, x) {
   }
   if (c.buff) {
     const bk = Object.keys(BUFFS)[randi(0, 2)];
-    state.buffs[bk] = BUFFS[bk].time;
-    lines.push({ icon: 'buff', text: BUFFS[bk].name + ': ' + BUFFS[bk].desc + ' (30 s)', color: BUFFS[bk].color });
+    if (inRun) { state.buffs[bk] = BUFFS[bk].time; lines.push({ icon: 'buff', text: BUFFS[bk].name + ': ' + BUFFS[bk].desc + ' (30 s)', color: BUFFS[bk].color }); }
+    else { save.pending.push(bk); lines.push({ icon: 'buff', text: BUFFS[bk].name + ': ' + BUFFS[bk].desc + ' (30 s al empezar la próxima partida)', color: BUFFS[bk].color }); }
   }
   save.chests++;
-  state.flash = 3;
-  burst(x, 12, c.color, 22);
+  if (inRun) { state.flash = 3; burst(x, 12, c.color, 22); }
   markDirty();
   saveNow();
-  if (hooks.toast) hooks.toast({ title: c.name, sprite: c.sprite, color: c.color, lines });
+  const res = { title: c.name, sprite: c.sprite, color: c.color, lines, sword };
+  if (inRun && hooks.toast) hooks.toast(res);
+  return res;
+}
+
+function buyChest(kind) {
+  const c = CHESTS[kind];
+  if (!c || save.gold < c.price) return null;
+  save.gold -= c.price;
+  return openChest(kind, 0, true);
 }
 
 /* ---------------------------------------------------------------------
@@ -1239,37 +1255,55 @@ function heroPose(p) {
   return pose;
 }
 
-/* píxeles cuadrados en línea (estilo pixel-art) */
-function pixLine(x0, y0, x1, y1, size, color) {
-  const d = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.ceil(d / 0.25));
-  ctx.fillStyle = color;
-  for (let i = 0; i <= n; i++) {
-    const k = i / n;
-    ctx.fillRect(sn(lerp(x0, x1, k) - size / 2), sn(lerp(y0, y1, k) - size / 2), size, size);
-  }
+/* Rotación "RotSprite": se amplía x3 sin suavizar, se gira y se reduce sin suavizar.
+   Así las espadas y brazos girados conservan píxeles nítidos y a la misma escala (64x64). */
+const ROT_STEP = Math.PI / 36;           // 5 grados
+const rotCache = new Map();
+function rotSprite(img, key, angle, pvx, pvy, work) {
+  const step = Math.round(angle / ROT_STEP);
+  const ck = key + '|' + step;
+  let c = rotCache.get(ck);
+  if (c) return c;
+  const SS = 3, iw = img.naturalWidth, ih = img.naturalHeight;
+  const big = document.createElement('canvas');
+  big.width = big.height = work * SS;
+  const g = big.getContext('2d');
+  g.imageSmoothingEnabled = false;
+  g.translate(work * SS / 2, work * SS / 2);
+  g.rotate(step * ROT_STEP);
+  g.drawImage(img, -pvx * iw * SS, -pvy * ih * SS, iw * SS, ih * SS);
+  c = document.createElement('canvas');
+  c.width = c.height = work;
+  const o = c.getContext('2d');
+  o.imageSmoothingEnabled = false;
+  o.drawImage(big, 0, 0, work, work);
+  rotCache.set(ck, c);
+  return c;
+}
+/* dibuja un sprite girado con su pivote en (x,y) (unidades lógicas) */
+function drawRot(img, key, angle, pvx, pvy, work, x, y) {
+  const c = rotSprite(img, key, angle, pvx, pvy, work);
+  const s = work / SCALE;
+  ctx.drawImage(c, sn(x) - s / 2, sn(y) - s / 2, s, s);
 }
 
-function drawArm(hx, hy) {
-  const S = { x: 1.9, y: -9.3 }, L1 = 2.5, L2 = 2.7;
-  let dx = hx - S.x, dy = hy - S.y;
-  let d = Math.hypot(dx, dy);
-  const dm = L1 + L2 - 0.05;
+const ARM_L1 = 3.0, ARM_L2 = 3.75;       // 12 px de manga y 15 px de antebrazo+puño
+function drawArm(hx, hy, behind) {
+  const S = { x: 1.9, y: -9.3 };
+  let dx = hx - S.x, dy = hy - S.y, d = Math.hypot(dx, dy);
+  const dm = ARM_L1 + ARM_L2 - 0.1;
   if (d > dm) { hx = S.x + dx / d * dm; hy = S.y + dy / d * dm; dx = hx - S.x; dy = hy - S.y; d = dm; }
-  d = Math.max(d, 0.8);
-  const a = (d * d + L1 * L1 - L2 * L2) / (2 * d), h = Math.sqrt(Math.max(0, L1 * L1 - a * a));
+  d = Math.max(d, 1.2);
+  const a = (d * d + ARM_L1 * ARM_L1 - ARM_L2 * ARM_L2) / (2 * d), h = Math.sqrt(Math.max(0, ARM_L1 * ARM_L1 - a * a));
   const ux = dx / d, uy = dy / d;
-  let ex = S.x + ux * a - uy * h, ey = S.y + uy * a + ux * h;       // codo
+  let ex = S.x + ux * a - uy * h, ey = S.y + uy * a + ux * h;
   const ex2 = S.x + ux * a + uy * h, ey2 = S.y + uy * a - ux * h;
-  if (ey2 > ey) { ex = ex2; ey = ey2; }                              // el codo apunta hacia abajo
-  const OUT = '#1a1c2c';
-  pixLine(S.x, S.y, ex, ey, 1.75, OUT); pixLine(ex, ey, hx, hy, 1.75, OUT);
-  pixLine(S.x, S.y, ex, ey, 1.25, '#e5d7aa');
-  pixLine(ex, ey, hx, hy, 1.25, '#7a4a2d');
-  pixLine(ex, ey, lerp(ex, hx, 0.45), lerp(ey, hy, 0.45), 0.5, '#c9a063');
-  // puño enguantado sobre la empuñadura
-  ctx.fillStyle = OUT; ctx.fillRect(sn(hx - 1.25), sn(hy - 1.25), 2.5, 2.5);
-  ctx.fillStyle = '#5a3420'; ctx.fillRect(sn(hx - 1), sn(hy - 1), 2, 2);
-  ctx.fillStyle = '#8a5230'; ctx.fillRect(sn(hx - 1), sn(hy - 1), 1, 0.75);
+  if (ey2 > ey) { ex = ex2; ey = ey2; }
+  const up = IMG.heroArmUp, fo = IMG.heroArmFore;
+  if (!okImg(up) || !okImg(fo)) return;
+  // los sprites apuntan hacia abajo (+y): se giran para que apunten de un punto al siguiente
+  drawRot(up, 'up', Math.atan2(ey - S.y, ex - S.x) - Math.PI / 2, 0.5, 0.5, 64, S.x, S.y);
+  drawRot(fo, 'fo', Math.atan2(hy - ey, hx - ex) - Math.PI / 2, 0.5, 0.5, 64, ex, ey);
 }
 
 function drawHero() {
@@ -1280,40 +1314,38 @@ function drawHero() {
   const img = IMG[pose.frame];
   const x = sn(p.x), y = sn(FLOOR - p.z);
   drawShadow(p.x, 12, p.z);
-  // imágenes residuales del impulso
+  const bw = Math.round(64 * p.sx * pose.sx) / SCALE, bh = Math.round(64 * p.sy * pose.sy) / SCALE;
   if (p.dash > 0 && okImg(img)) {
     for (let i = 1; i <= 3; i++) {
       ctx.save(); ctx.globalAlpha = 0.28 / i; ctx.translate(x - p.face * i * 5, y); ctx.scale(p.face, 1);
-      ctx.drawImage(getTint(img, '#bfe3ff'), -8, -16, 16, 16); ctx.restore();
+      ctx.drawImage(getTint(img, '#bfe3ff'), -bw / 2, -bh, bw, bh); ctx.restore();
     }
   }
   if (p.inv > 0 && Math.floor(p.inv / 3) % 2 === 0 && p.hurt <= 0) ctx.globalAlpha = 0.55;
   ctx.save();
-  ctx.translate(x + p.face * pose.dx, y + pose.dy);
-  ctx.scale(p.face * p.sx * pose.sx, p.sy * pose.sy);
-  ctx.rotate(pose.lean);
+  ctx.translate(sn(x + p.face * pose.dx), sn(y + pose.dy));
+  ctx.scale(p.face, 1);
+  // inclinación: desplaza la cabeza sin girar el sprite (mantiene los píxeles nítidos)
+  const lean = Math.round(pose.lean * 14) / SCALE;
   if (okImg(img)) {
-    ctx.drawImage(img, -8, -16, 16, 16);
-    if (p.hurt > 0) { ctx.globalAlpha = 0.6; ctx.drawImage(getTint(img, '#ff4040'), -8, -16, 16, 16); ctx.globalAlpha = 1; }
+    ctx.drawImage(img, 0, 0, 64, 40, -bw / 2 + lean, -bh, bw, bh * 40 / 64);
+    ctx.drawImage(img, 0, 40, 64, 24, -bw / 2, -bh + bh * 40 / 64, bw, bh * 24 / 64);
+    if (p.hurt > 0) { ctx.globalAlpha = 0.5; ctx.drawImage(getTint(img, '#ff4040'), -bw / 2, -bh, bw, bh); ctx.globalAlpha = 1; }
   }
-  // espada en la mano
+  const hx = pose.hx + lean, hy = pose.hy;
+  // espada en la mano (tamaño original 64x64, girada con RotSprite)
   const sw = curSword(), si = IMG[sw.sprite];
   if (okImg(si)) {
-    ctx.save();
-    ctx.translate(pose.hx, pose.hy);
-    ctx.rotate(pose.rot);
-    const S = 15, pv = (typeof SWORD_PIV !== 'undefined' && SWORD_PIV[sw.sprite]) || { px: 0.28, py: 0.75 };
-    ctx.drawImage(si, -S * pv.px, -S * pv.py, S, S);
-    ctx.restore();
+    const pv = (typeof SWORD_PIV !== 'undefined' && SWORD_PIV[sw.sprite]) || { px: 0.28, py: 0.75 };
+    drawRot(si, sw.sprite, pose.rot, pv.px, pv.py, 176, hx, hy);
   }
-  drawArm(pose.hx, pose.hy);
-  // estela del tajo
+  drawArm(hx, hy);
   if (p.swing >= 4 && p.swing < 11) {
     const k = (p.swing - 4) / 6, A = p.combo ? [1.0, -2.4] : [-2.5, 0.5];
     const head = lerp(A[0], A[1], k), tail = lerp(A[0], A[1], Math.max(0, k - 0.55));
     ctx.save(); ctx.globalAlpha = 0.75 * (1 - k * 0.7); ctx.strokeStyle = sw.color; ctx.lineWidth = 2.6 * (1 - k * 0.5);
-    ctx.beginPath(); ctx.arc(2.5, -6.5, 16.5, tail, head, A[1] < A[0]); ctx.stroke();
-    ctx.globalAlpha *= 0.45; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.arc(2.5, -6.5, 15, tail, head, A[1] < A[0]); ctx.stroke(); ctx.restore();
+    ctx.beginPath(); ctx.arc(2.5, -6.5, 17, tail, head, A[1] < A[0]); ctx.stroke();
+    ctx.globalAlpha *= 0.45; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.arc(2.5, -6.5, 15.5, tail, head, A[1] < A[0]); ctx.stroke(); ctx.restore();
   }
   ctx.restore();
   ctx.globalAlpha = 1;
@@ -1606,7 +1638,7 @@ const Game = {
   resume() { if (state && mode === 'paused') mode = 'play'; },
   hasRun() { return !!state && mode === 'paused'; },
   endRun() { state = null; mode = 'menu'; },
-  upgradeSword, upgradeCost, curSword,
+  upgradeSword, upgradeCost, curSword, buyChest,
   equip(id) { if (save.owned[id]) { save.equipped = id; markDirty(); saveNow(); } },
   resetSave() { try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(OLD_KEY); } catch (e) { /* */ } save = defaultSave(); state = null; mode = 'menu'; saveNow(); },
   worldUnlocked(i) { return i === 0 || save.cleared[i - 1] >= WORLDS[i - 1].stages.length; },

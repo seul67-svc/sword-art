@@ -96,16 +96,16 @@ const upgradeCostFor = (idx, lvl) => Math.floor(SWORDS[idx].upBase * Math.pow(1.
    sword: {p, cats:{categoria:peso}} · buff: prob. de mejora temporal
    --------------------------------------------------------------------- */
 const CHESTS = {
-  wood:   { name: 'Cofre de Madera', sprite: 'chest_wood', color: '#b5835a',
+  wood:   { price: 50, name: 'Cofre de Madera', sprite: 'chest_wood', color: '#b5835a',
             desc: 'Monedas y pociones rápidas.',
             gold: [12, 28], potion: 0.5, stones: [0, 0], sword: null, buff: 0 },
-  gold:   { name: 'Cofre Dorado', sprite: 'chest_gold', color: '#ffcd75',
+  gold:   { price: 160, name: 'Cofre Dorado', sprite: 'chest_gold', color: '#ffcd75',
             desc: 'Materiales de mejora y espadas Básicas o Elementales.',
             gold: [30, 60], potion: 0.3, stones: [1, 2], sword: { p: 0.4, cats: { basica: 1, elemental: 3 } }, buff: 0 },
-  epic:   { name: 'Cofre Épico', sprite: 'chest_epic', color: '#c36bff',
+  epic:   { price: 420, name: 'Cofre Épico', sprite: 'chest_epic', color: '#c36bff',
             desc: 'Espadas Élite o Místicas y mejoras temporales.',
             gold: [60, 110], potion: 0.3, stones: [2, 3], sword: { p: 0.5, cats: { elite: 1, mistica: 2 } }, buff: 1 },
-  legend: { name: 'Cofre Legendario', sprite: 'chest_legend', color: '#e04a5a',
+  legend: { price: 1000, name: 'Cofre Legendario', sprite: 'chest_legend', color: '#e04a5a',
             desc: 'Espadas Legendarias o el arma Ancestral.',
             gold: [120, 200], potion: 0, stones: [3, 5], sword: { p: 1, cats: { legendaria: 4, ancestral: 1 } }, buff: 1 }
 };
@@ -407,6 +407,8 @@ const SPRITE_FILES = {
   heroWalk2: 'assets/hero_walk2.png',
   heroJump: 'assets/hero_jump.png',
   heroAttack: 'assets/hero_attack.png',
+  heroArmUp: 'assets/hero_arm_upper.png',
+  heroArmFore: 'assets/hero_arm_fore.png',
   fireball: 'assets/projectile_fire.png',
   bg1: 'assets/bg_world1.png',
   bg2: 'assets/bg_world2.png',
