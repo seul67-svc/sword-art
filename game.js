@@ -1199,7 +1199,7 @@ function drawHero() {
   ctx.save();
   ctx.translate(x, y + bob);
   ctx.scale(p.face * p.sx, p.sy);
-  const hand = { x: 5, y: -7 };
+  const hand = { x: 3, y: -6 };
   // espada detrás durante el reposo, delante al golpear
   const drawSword = () => {
     const sw = curSword(), si = IMG[sw.sprite];
@@ -1211,8 +1211,8 @@ function drawHero() {
     else if (p.castT > 0) rot = -1.2;
     else if (!p.onGround) rot = -0.1;
     ctx.rotate(rot);
-    const S = 18;
-    ctx.drawImage(si, -S * 0.106, -S * 0.894, S, S);
+    const S = 15, pv = (typeof SWORD_PIV !== 'undefined' && SWORD_PIV[sw.sprite]) || { px: 0.28, py: 0.75 };
+    ctx.drawImage(si, -S * pv.px, -S * pv.py, S, S);
     ctx.restore();
     if (p.swing >= 0 && p.swing < 10) {
       const k = p.swing / 10;
