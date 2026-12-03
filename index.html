@@ -21,6 +21,7 @@
       </div>
       <div class="hud-right">
         <div class="row end"><img class="hud-icon coin" src="assets/ui/icon_coin.png" alt=""><span id="gold-label">ORO: 0</span></div>
+        <div id="buff-label"></div>
         <div id="sword-label">Hoja Rápida Lv.1</div>
       </div>
       <button id="btn-menu" aria-label="Menú">II</button>
@@ -50,32 +51,49 @@
         <h1>SWORD ART</h1>
         <p id="menu-sub" class="menu-sub"></p>
         <button id="m-play" class="mbtn big">▶ JUGAR</button>
+        <button id="m-new" class="mbtn hidden">↺ NUEVA PARTIDA</button>
         <button id="m-weapons" class="mbtn">⚔ ARMAS</button>
         <button id="m-bestiary" class="mbtn">☠ BESTIARIO</button>
+        <button id="m-chests" class="mbtn">▣ COFRES</button>
         <button id="m-reset" class="mlink">Borrar progreso</button>
       </div>
     </div>
 
-    <!-- Estadísticas de armas -->
+    <div id="panel-worlds" class="screen panel hidden">
+      <div class="panel-top"><button class="mbtn small" data-back>◀ VOLVER</button><h2>MUNDOS</h2><span id="worlds-gold" class="panel-gold"></span></div>
+      <div id="worlds-body" class="cards"></div>
+    </div>
+
     <div id="panel-weapons" class="screen panel hidden">
-      <div class="panel-top">
-        <button class="mbtn small" data-back>◀ VOLVER</button>
-        <h2>ARMAS</h2>
-        <span id="weapons-gold" class="panel-gold">ORO: 0</span>
-      </div>
+      <div class="panel-top"><button class="mbtn small" data-back>◀ VOLVER</button><h2>ARMAS</h2><span id="weapons-gold" class="panel-gold">ORO: 0</span></div>
       <div id="weapons-body" class="cards"></div>
     </div>
 
-    <!-- Bestiario -->
     <div id="panel-bestiary" class="screen panel hidden">
-      <div class="panel-top">
-        <button class="mbtn small" data-back>◀ VOLVER</button>
-        <h2>BESTIARIO</h2>
-        <span id="bestiary-sum" class="panel-gold"></span>
-      </div>
+      <div class="panel-top"><button class="mbtn small" data-back>◀ VOLVER</button><h2>BESTIARIO</h2><span id="bestiary-sum" class="panel-gold"></span></div>
+      <div id="bestiary-tabs" class="tabs"></div>
       <div id="bestiary-body" class="cards"></div>
     </div>
+
+    <div id="panel-chests" class="screen panel hidden">
+      <div class="panel-top"><button class="mbtn small" data-back>◀ VOLVER</button><h2>COFRES</h2><span id="chests-sum" class="panel-gold"></span></div>
+      <div id="chests-body" class="cards"></div>
+    </div>
+
+    <div id="overlay" class="screen hidden">
+      <div class="menu-box">
+        <h1 id="ov-title"></h1>
+        <p id="ov-text" class="menu-sub"></p>
+        <button id="ov-a" class="mbtn big"></button>
+        <button id="ov-b" class="mbtn"></button>
+      </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
   </div>
+  <script src="meta.js"></script>
+  <script src="data.js"></script>
   <script src="game.js"></script>
+  <script src="ui.js"></script>
 </body>
 </html>

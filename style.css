@@ -376,3 +376,26 @@ canvas {
 #game-wrapper.in-menu #hud,
 #game-wrapper.in-menu #controls { visibility: hidden; }
 .panel { background: linear-gradient(#262b44, #14151f); }
+
+/* ---------- v3: pestañas, cofres, avisos ---------- */
+.hud-icon.heart, .hud-icon.coin { width: 22px; }
+.hud-icon, .ctrl-btn img, .act-btn img { image-rendering: auto; }
+#buff-label { font-size: 9px; color: #73eff7; min-height: 10px; }
+.tabs { display: flex; gap: 6px; padding: 8px 2px 0; overflow-x: auto; }
+.tab { flex: 0 0 auto; padding: 5px 10px; font-family: inherit; font-size: 11px; font-weight: bold; color: #94b0c2; background: #262b44; border: 2px solid #3a4466; border-radius: 8px; }
+.tab.on { color: var(--ink); background: var(--gold); border-color: var(--gold); }
+.pix { width: 56px; height: 56px; image-rendering: auto; }
+.pix.big { width: 64px; height: 64px; }
+.tag { display: inline-block; padding: 1px 6px; font-size: 9px; font-weight: bold; color: var(--ink); border-radius: 6px; }
+.stages { display: flex; flex-direction: column; gap: 6px; }
+.stage-btn { display: flex; align-items: center; gap: 8px; text-align: left; }
+.stage-btn img { width: 32px; height: 32px; image-rendering: auto; }
+.card.wide { flex-basis: min(340px, 86vw); }
+.card.locked-world { opacity: .55; }
+.toast { position: absolute; left: 50%; top: 18%; transform: translateX(-50%); z-index: 60; width: min(88vw, 340px); padding: 10px; text-align: center; background: linear-gradient(#262b44, #14151f); border: 3px solid var(--gold); border-radius: 12px; box-shadow: 0 0 0 2px var(--ink), 0 6px 20px rgba(0,0,0,.6); pointer-events: none; animation: pop .25s ease-out; }
+.toast img { width: 56px; height: 56px; image-rendering: auto; }
+.toast h3 { font-size: 14px; color: var(--gold); margin: 2px 0 6px; }
+.toast p { font-size: 11px; margin: 2px 0; }
+.toast p.big { color: #fee761; font-size: 12px; font-weight: bold; }
+@keyframes pop { from { transform: translateX(-50%) scale(.7); opacity: 0; } }
+#overlay { z-index: 70; }
