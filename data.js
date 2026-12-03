@@ -124,19 +124,19 @@ const BUFFS = {
 const ENEMIES = {
   /* ------------------------ MUNDO 1 ------------------------ */
   ice_s: {
-    name: 'Chispa Gélida', family: 'ice', tier: 's', world: 0, hp: 26, speed: 1.1, dps: 10, gold: 3, move: 'walk',
+    name: 'Chispa Gélida', family: 'ice', tier: 's', world: 1, hp: 26, speed: 1.1, dps: 10, gold: 3, move: 'walk',
     abilities: [{ t: 'lunge', cd: 170, tele: 22, speed: 4.4, len: 14 }],
     desc: 'Duendecillo de hielo. Se lanza contra ti en embestidas veloces.',
     skills: 'Embestida gélida'
   },
   ice_m: {
-    name: 'Golem de Escarcha', family: 'ice', tier: 'm', world: 0, hp: 90, speed: 0.55, dps: 14, gold: 8, move: 'walk', armor: 0.25,
+    name: 'Golem de Escarcha', family: 'ice', tier: 'm', world: 1, hp: 90, speed: 0.55, dps: 14, gold: 8, move: 'walk', armor: 0.25,
     abilities: [{ t: 'stomp', cd: 260, tele: 24, r: 34, dmg: 10, slow: 90 }],
     desc: 'Armadura de cristal que absorbe parte del daño. Su pisotón te ralentiza.',
     skills: 'Armadura (-25% daño) · Pisotón que ralentiza'
   },
   ice_b: {
-    name: 'Coloso de Cristal', family: 'ice', tier: 'b', world: 0, hp: 520, speed: 0.45, dps: 24, gold: 50, move: 'walk', armor: 0.3,
+    name: 'Coloso de Cristal', family: 'ice', tier: 'b', world: 1, hp: 520, speed: 0.45, dps: 24, gold: 50, move: 'walk', armor: 0.3,
     abilities: [
       { t: 'spikes', cd: 230, tele: 30, n: 5, gap: 15, dmg: 14, kind: 'ice' },
       { t: 'summon', cd: 560, tele: 34, id: 'ice_s', n: 2, max: 4 },
@@ -146,19 +146,19 @@ const ENEMIES = {
     skills: 'Estacas de hielo · Invoca Chispas Gélidas · Salto con onda de choque · Furia al 50%'
   },
   slime_s: {
-    name: 'Slime Verde', family: 'slime', tier: 's', world: 0, hp: 24, speed: 0.9, dps: 10, gold: 3, move: 'hop',
+    name: 'Slime Verde', family: 'slime', tier: 's', world: 1, hp: 24, speed: 0.9, dps: 10, gold: 3, move: 'hop',
     abilities: [],
     desc: 'Gelatina saltarina. Rebota hacia ti.',
     skills: 'Saltos'
   },
   slime_m: {
-    name: 'Espectro Viscoso', family: 'slime', tier: 'm', world: 0, hp: 80, speed: 0.55, dps: 14, gold: 8, move: 'walk', keep: 80,
+    name: 'Espectro Viscoso', family: 'slime', tier: 'm', world: 1, hp: 80, speed: 0.55, dps: 14, gold: 8, move: 'walk', keep: 80,
     abilities: [{ t: 'lob', cd: 190, tele: 18, proj: 'goo', dmg: 8, slow: 100 }],
     desc: 'Humanoide de baba. Mantiene la distancia y escupe goo pegajoso.',
     skills: 'Escupe baba que ralentiza'
   },
   slime_b: {
-    name: 'Titán Gelatinoso', family: 'slime', tier: 'b', world: 0, hp: 480, speed: 0.8, dps: 24, gold: 55, move: 'hop',
+    name: 'Titán Gelatinoso', family: 'slime', tier: 'b', world: 1, hp: 480, speed: 0.8, dps: 24, gold: 55, move: 'hop',
     abilities: [
       { t: 'leap', cd: 260, tele: 24, dmg: 15, r: 44, waves: false },
       { t: 'summon', cd: 520, tele: 34, id: 'slime_s', n: 3, max: 5 }
@@ -168,19 +168,19 @@ const ENEMIES = {
     skills: 'Salto aplastante · Invoca slimes · Se divide al morir · Furia al 50%'
   },
   mud_s: {
-    name: 'Fango', family: 'mud', tier: 's', world: 0, hp: 40, speed: 0.5, dps: 10, gold: 3, move: 'walk', puddle: 110,
+    name: 'Fango', family: 'mud', tier: 's', world: 1, hp: 40, speed: 0.5, dps: 10, gold: 3, move: 'walk', puddle: 110,
     abilities: [],
     desc: 'Charco de barro viviente. Lento y resistente.',
     skills: 'Deja charcos que ralentizan'
   },
   mud_m: {
-    name: 'Lodoso', family: 'mud', tier: 'm', world: 0, hp: 110, speed: 0.55, dps: 14, gold: 8, move: 'walk', keep: 90,
+    name: 'Lodoso', family: 'mud', tier: 'm', world: 1, hp: 110, speed: 0.55, dps: 14, gold: 8, move: 'walk', keep: 90,
     abilities: [{ t: 'lob', cd: 170, tele: 18, proj: 'mud', dmg: 9, slow: 100, zone: true }],
     desc: 'Lanza bolas de barro en arco que dejan charcos.',
     skills: 'Bolas de barro en arco'
   },
   mud_b: {
-    name: 'Abominación de Lodo', family: 'mud', tier: 'b', world: 0, hp: 560, speed: 0.45, dps: 24, gold: 60, move: 'walk',
+    name: 'Abominación de Lodo', family: 'mud', tier: 'b', world: 1, hp: 560, speed: 0.45, dps: 24, gold: 60, move: 'walk',
     abilities: [
       { t: 'stomp', cd: 240, tele: 24, r: 48, dmg: 14, waves: true },
       { t: 'lob', cd: 200, tele: 20, proj: 'mud', dmg: 9, slow: 100, zone: true, n: 3 },
@@ -190,13 +190,13 @@ const ENEMIES = {
     skills: 'Pisotón con ondas · Lluvia de barro · Invoca Fangos · Furia al 50%'
   },
   wraith_s: {
-    name: 'Fuego Fatuo', family: 'wraith', tier: 's', world: 0, hp: 22, speed: 0.9, dps: 10, gold: 3, move: 'float',
+    name: 'Fuego Fatuo', family: 'wraith', tier: 's', world: 1, hp: 22, speed: 0.9, dps: 10, gold: 3, move: 'float',
     abilities: [],
     desc: 'Llama fantasma que flota y te persigue.',
     skills: 'Vuela'
   },
   wraith_m: {
-    name: 'Velo Errante', family: 'wraith', tier: 'm', world: 0, hp: 70, speed: 0.6, dps: 14, gold: 8, move: 'float', keep: 85,
+    name: 'Velo Errante', family: 'wraith', tier: 'm', world: 1, hp: 70, speed: 0.6, dps: 14, gold: 8, move: 'float', keep: 85,
     abilities: [
       { t: 'blink', cd: 300 },
       { t: 'spit', cd: 150, tele: 20, proj: 'bolt', dmg: 9 }
@@ -205,7 +205,7 @@ const ENEMIES = {
     skills: 'Teletransporte · Orbes arcanos'
   },
   wraith_b: {
-    name: 'Arconte Violeta', family: 'wraith', tier: 'b', world: 0, hp: 520, speed: 0.6, dps: 24, gold: 65, move: 'float', keep: 70,
+    name: 'Arconte Violeta', family: 'wraith', tier: 'b', world: 1, hp: 520, speed: 0.6, dps: 24, gold: 65, move: 'float', keep: 70,
     abilities: [
       { t: 'bolts', cd: 180, tele: 20, n: 5, spread: 0.9, proj: 'bolt', dmg: 9 },
       { t: 'blink', cd: 320 },
@@ -218,19 +218,19 @@ const ENEMIES = {
 
   /* ------------------------ MUNDO 2 ------------------------ */
   gul_s: {
-    name: 'Mordedor', family: 'gul', tier: 's', world: 1, hp: 42, speed: 1.0, dps: 11, gold: 3, move: 'walk',
+    name: 'Mordedor', family: 'gul', tier: 's', world: 0, hp: 42, speed: 1.0, dps: 11, gold: 3, move: 'walk',
     abilities: [{ t: 'lunge', cd: 140, tele: 18, speed: 4.8, len: 14 }],
     desc: 'Criatura encapuchada de colmillos afilados. Muy veloz.',
     skills: 'Embestida'
   },
   gul_m: {
-    name: 'Mordedor Acorazado', family: 'gul', tier: 'm', world: 1, hp: 120, speed: 0.85, dps: 15, gold: 8, move: 'walk', armor: 0.2,
+    name: 'Mordedor Acorazado', family: 'gul', tier: 'm', world: 0, hp: 120, speed: 0.85, dps: 15, gold: 8, move: 'walk', armor: 0.2,
     abilities: [{ t: 'lunge', cd: 170, tele: 22, speed: 4.6, len: 22 }],
     desc: 'Con hombrera y púas. Su embestida recorre media pantalla.',
     skills: 'Coraza (-20% daño) · Embestida larga'
   },
   gul_b: {
-    name: 'Devastador Sepulcral', family: 'gul', tier: 'b', world: 1, hp: 600, speed: 0.5, dps: 26, gold: 70, move: 'walk', armor: 0.1,
+    name: 'Devastador Sepulcral', family: 'gul', tier: 'b', world: 0, hp: 600, speed: 0.5, dps: 26, gold: 70, move: 'walk', armor: 0.1,
     abilities: [
       { t: 'leap', cd: 250, tele: 26, dmg: 18, r: 46, waves: true },
       { t: 'summon', cd: 540, tele: 34, id: 'gul_s', n: 2, max: 4 }
@@ -239,19 +239,19 @@ const ENEMIES = {
     skills: 'Salto con onda de choque · Invoca Mordedores · Furia al 50%'
   },
   skel_s: {
-    name: 'Soldado Esquelético', family: 'skel', tier: 's', world: 1, hp: 38, speed: 0.85, dps: 11, gold: 3, move: 'walk', shield: true,
+    name: 'Soldado Esquelético', family: 'skel', tier: 's', world: 0, hp: 38, speed: 0.85, dps: 11, gold: 3, move: 'walk', shield: true,
     abilities: [{ t: 'sweep', cd: 150, tele: 18, range: 24, dmg: 8 }],
     desc: 'Muerto armado con escudo y espada.',
     skills: 'Escudo (bloquea 50% salvo al atacar) · Tajo'
   },
   skel_m: {
-    name: 'Nigromante Errante', family: 'skel', tier: 'm', world: 1, hp: 90, speed: 0.5, dps: 14, gold: 8, move: 'walk', keep: 90,
+    name: 'Nigromante Errante', family: 'skel', tier: 'm', world: 0, hp: 90, speed: 0.5, dps: 14, gold: 8, move: 'walk', keep: 90,
     abilities: [{ t: 'spit', cd: 160, tele: 20, proj: 'bone', dmg: 9 }],
     desc: 'Esqueleto con báculo. Mantiene la distancia y lanza huesos.',
     skills: 'Proyectiles de hueso'
   },
   skel_b: {
-    name: 'Archilich', family: 'skel', tier: 'b', world: 1, hp: 640, speed: 0.4, dps: 24, gold: 75, move: 'walk', keep: 70,
+    name: 'Archilich', family: 'skel', tier: 'b', world: 0, hp: 640, speed: 0.4, dps: 24, gold: 75, move: 'walk', keep: 70,
     abilities: [
       { t: 'bolts', cd: 170, tele: 20, n: 5, spread: 0.8, proj: 'bone', dmg: 9 },
       { t: 'spikes', cd: 260, tele: 30, n: 5, gap: 16, dmg: 14, kind: 'bone' },
@@ -261,19 +261,19 @@ const ENEMIES = {
     skills: 'Abanico de huesos · Estacas óseas · Invoca Soldados · Furia al 50%'
   },
   orc_s: {
-    name: 'Goblin Casco', family: 'orc', tier: 's', world: 1, hp: 50, speed: 0.95, dps: 11, gold: 3, move: 'walk', shield: true,
+    name: 'Goblin Casco', family: 'orc', tier: 's', world: 0, hp: 50, speed: 0.95, dps: 11, gold: 3, move: 'walk', shield: true,
     abilities: [{ t: 'lunge', cd: 170, tele: 20, speed: 4.0, len: 12 }],
     desc: 'Goblin con yelmo y escudo de madera.',
     skills: 'Escudo (bloquea 50% salvo al atacar) · Embestida con escudo'
   },
   orc_m: {
-    name: 'Orco Maza', family: 'orc', tier: 'm', world: 1, hp: 140, speed: 0.55, dps: 15, gold: 8, move: 'walk', armor: 0.2,
+    name: 'Orco Maza', family: 'orc', tier: 'm', world: 0, hp: 140, speed: 0.55, dps: 15, gold: 8, move: 'walk', armor: 0.2,
     abilities: [{ t: 'stomp', cd: 210, tele: 24, r: 32, dmg: 12, waves: true }],
     desc: 'Orco con maza de pinchos. Cada mazazo lanza ondas por el suelo.',
     skills: 'Coraza (-20% daño) · Mazazo con ondas de choque'
   },
   orc_b: {
-    name: 'Señor Orco', family: 'orc', tier: 'b', world: 1, hp: 700, speed: 0.5, dps: 28, gold: 85, move: 'walk', armor: 0.15,
+    name: 'Señor Orco', family: 'orc', tier: 'b', world: 0, hp: 700, speed: 0.5, dps: 28, gold: 85, move: 'walk', armor: 0.15,
     abilities: [
       { t: 'leap', cd: 230, tele: 26, dmg: 18, r: 46, waves: true },
       { t: 'stomp', cd: 200, tele: 24, r: 50, dmg: 14, waves: true },
@@ -328,9 +328,9 @@ const ENEMIES = {
 
 /* Familias por mundo (orden = orden de jefes) */
 const FAMILIES = {
-  ice: { name: 'Hielo', world: 0 }, slime: { name: 'Slime', world: 0 },
-  mud: { name: 'Lodo', world: 0 }, wraith: { name: 'Espectro', world: 0 },
-  gul: { name: 'Mordedores', world: 1 }, skel: { name: 'Huesos', world: 1 }, orc: { name: 'Horda', world: 1 },
+  ice: { name: 'Hielo', world: 1 }, slime: { name: 'Slime', world: 1 },
+  mud: { name: 'Lodo', world: 1 }, wraith: { name: 'Espectro', world: 1 },
+  gul: { name: 'Mordedores', world: 0 }, skel: { name: 'Huesos', world: 0 }, orc: { name: 'Horda', world: 0 },
   efire: { name: 'Fuego', world: 2 }, ewater: { name: 'Agua', world: 2 }, eearth: { name: 'Tierra', world: 2 },
   ewind: { name: 'Viento', world: 2 }, ethunder: { name: 'Rayo', world: 2 }, elight: { name: 'Luz', world: 2 },
   eshadow: { name: 'Sombra', world: 2 }
@@ -361,32 +361,32 @@ ENEMY_ORDER.forEach(k => {
    --------------------------------------------------------------------- */
 const WORLDS = [
   {
-    id: 0, name: 'Pantano Cristalino', bg: 'bg1', color: '#73eff7',
-    desc: 'Cuevas de hielo, baba y espectros.',
+    id: 0, name: 'Fortaleza Maldita', bg: 'bg2', color: '#ef7d57',
+    desc: 'Ruinas bajo la luna roja: esqueletos, duendes y bestias.',
     stages: [
-      { boss: 'ice_b', waves: 4, fam: ['ice'], chest: 'gold' },
-      { boss: 'slime_b', waves: 5, fam: ['slime', 'ice'], chest: 'gold' },
-      { boss: 'mud_b', waves: 6, fam: ['mud', 'slime', 'ice'], chest: 'epic' },
-      { boss: 'wraith_b', waves: 7, fam: ['wraith', 'mud', 'slime'], chest: 'legend' }
+      { boss: 'skel_b', waves: 5, fam: ['skel'], chest: 'gold' },
+      { boss: 'gul_b', waves: 6, fam: ['gul', 'skel'], chest: 'epic' },
+      { boss: 'orc_b', waves: 8, fam: ['orc', 'gul', 'skel'], chest: 'legend' }
     ]
   },
   {
-    id: 1, name: 'Fortaleza Maldita', bg: 'bg2', color: '#ef7d57',
-    desc: 'Ruinas bajo la luna roja: huesos y bestias.',
+    id: 1, name: 'Pantano Cristalino', bg: 'bg1', color: '#73eff7',
+    desc: 'Cuevas de hielo, baba y lodo con cuatro gigantes.',
     stages: [
-      { boss: 'gul_b', waves: 5, fam: ['gul'], chest: 'gold' },
-      { boss: 'skel_b', waves: 6, fam: ['skel', 'gul'], chest: 'epic' },
-      { boss: 'orc_b', waves: 7, fam: ['orc', 'skel', 'gul'], chest: 'legend' }
+      { boss: 'ice_b', waves: 6, fam: ['ice'], chest: 'gold' },
+      { boss: 'slime_b', waves: 8, fam: ['slime', 'ice'], chest: 'gold' },
+      { boss: 'mud_b', waves: 10, fam: ['mud', 'slime', 'ice'], chest: 'epic' },
+      { boss: 'wraith_b', waves: 12, fam: ['wraith', 'mud', 'slime'], chest: 'legend' }
     ]
   },
   {
     id: 2, name: 'Santuario Elemental', bg: 'bg1', tint: 'elem', color: '#c36bff',
     desc: 'Las fuerzas puras de la naturaleza despiertan.',
     stages: [
-      { boss: 'elem_fire_b', waves: 6, fam: ['efire', 'ewater'], chest: 'epic' },
-      { boss: 'elem_earth_b', waves: 7, fam: ['eearth', 'efire', 'ewater'], chest: 'epic' },
-      { boss: 'elem_thunder_b', waves: 8, fam: ['ethunder', 'ewind', 'eearth'], chest: 'legend' },
-      { boss: 'elem_shadow_b', waves: 9, fam: ['eshadow', 'elight', 'ethunder'], chest: 'legend' }
+      { boss: 'elem_fire_b', waves: 8, fam: ['efire', 'ewater'], chest: 'epic' },
+      { boss: 'elem_earth_b', waves: 10, fam: ['eearth', 'efire', 'ewater'], chest: 'epic' },
+      { boss: 'elem_thunder_b', waves: 12, fam: ['ethunder', 'ewind', 'eearth'], chest: 'legend' },
+      { boss: 'elem_shadow_b', waves: 14, fam: ['eshadow', 'elight', 'ethunder'], chest: 'legend' }
     ]
   }
 ];

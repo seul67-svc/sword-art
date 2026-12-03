@@ -29,7 +29,7 @@ canvas.height = H * SCALE;
    --------------------------------------------------------------------- */
 function defaultSave() {
   return {
-    v: 3, gold: 0, stones: 0,
+    v: 3, ord: 2, gold: 0, stones: 0,
     owned: { katana: true }, levels: { katana: 1 }, equipped: 'katana',
     stats: {}, kills: {}, cleared: WORLDS.map(() => 0),
     bestWave: 0, deaths: 0, totalKills: 0, chests: 0, sel: { world: 0, stage: 0 }, pending: []
@@ -53,7 +53,9 @@ function loadSave() {
       d.owned.katana = true;
       if (s.equipped && d.owned[s.equipped]) d.equipped = s.equipped;
       ENEMY_ORDER.forEach(k => { const n = Math.floor(num(s.kills && s.kills[k], 0)); if (n > 0) d.kills[k] = n; });
-      d.cleared = WORLDS.map((w, i) => clamp(Math.floor(num(s.cleared && s.cleared[i], 0)), 0, w.stages.length));
+      const cl = (s.cleared || []).slice();
+      if (s.ord !== 2 && cl.length > 1) { const t = cl[0]; cl[0] = cl[1]; cl[1] = t; }   // cambió el orden de los mundos
+      d.cleared = WORLDS.map((w, i) => clamp(Math.floor(num(cl[i], 0)), 0, w.stages.length));
       if (Array.isArray(s.pending)) d.pending = s.pending.filter(k => BUFFS[k]).slice(0, 6);
       d.bestWave = num(s.bestWave, 0); d.deaths = num(s.deaths, 0);
       d.totalKills = num(s.totalKills, 0); d.chests = num(s.chests, 0);
@@ -1207,8 +1209,8 @@ const easeOut = k => 1 - Math.pow(1 - k, 2.2);
 const easeIn = k => k * k;
 const lerp = (a, b, k) => a + (b - a) * k;
 /* claves [t, manoX, manoY, rotEspada] con interpolación entre ellas */
-const KEYS_A = [[0, 3.5, -7, -0.25], [4, 1.0, -11.5, -2.0], [9, 6.8, -5.2, 1.0], [15, 3.6, -7, -0.25]];
-const KEYS_B = [[0, 3.5, -7, -0.25], [4, 4.8, -3.2, 1.25], [9, 5.6, -11.5, -1.95], [15, 3.6, -7, -0.25]];
+const KEYS_A = [[0, 3.5, -7, -0.25], [4, 1.0, -11.0, -2.0], [9, 5.6, -6.2, 1.0], [15, 3.6, -7, -0.25]];
+const KEYS_B = [[0, 3.5, -7, -0.25], [4, 4.2, -5.0, 1.25], [9, 5.0, -11.5, -1.95], [15, 3.6, -7, -0.25]];
 function sampleKeys(keys, t) {
   for (let i = 0; i < keys.length - 1; i++) {
     const a = keys[i], b = keys[i + 1];
@@ -1227,7 +1229,7 @@ function heroPose(p) {
   const moving = Math.abs(p.vx) > 0.3;
   const breath = Math.sin(p.t * 0.07);
   if (p.dash > 0) {
-    pose.frame = 'heroAttack'; pose.lean = 0.4; pose.sx = 1.12; pose.sy = 0.9; pose.hx = 6; pose.hy = -7.5; pose.rot = 0.85; pose.dx = 1;
+    pose.frame = 'heroAttack'; pose.lean = 0.4; pose.sx = 1.12; pose.sy = 0.9; pose.hx = 5.6; pose.hy = -7.5; pose.rot = 0.85; pose.dx = 1;
   } else if (p.swing >= 0) {
     const s = p.swing, sk = sampleKeys(p.combo ? KEYS_B : KEYS_A, s);
     pose.hx = sk.x; pose.hy = sk.y; pose.rot = sk.r;
@@ -1287,9 +1289,14 @@ function drawRot(img, key, angle, pvx, pvy, work, x, y) {
   ctx.drawImage(c, sn(x) - s / 2, sn(y) - s / 2, s, s);
 }
 
-const ARM_L1 = 3.0, ARM_L2 = 3.75;       // 12 px de manga y 15 px de antebrazo+puño
+const ARM_L1 = 2.4, ARM_L2 = 2.6;        // manga y antebrazo+puño (tamaño real del sprite del héroe)
+const ARM_S = { x: 1.9, y: -9.3 };
+function clampHand(hx, hy) {
+  const dx = hx - ARM_S.x, dy = hy - ARM_S.y, d = Math.hypot(dx, dy), m = ARM_L1 + ARM_L2 - 0.1;
+  return d > m ? { x: ARM_S.x + dx / d * m, y: ARM_S.y + dy / d * m } : { x: hx, y: hy };
+}
 function drawArm(hx, hy, behind) {
-  const S = { x: 1.9, y: -9.3 };
+  const S = ARM_S;
   let dx = hx - S.x, dy = hy - S.y, d = Math.hypot(dx, dy);
   const dm = ARM_L1 + ARM_L2 - 0.1;
   if (d > dm) { hx = S.x + dx / d * dm; hy = S.y + dy / d * dm; dx = hx - S.x; dy = hy - S.y; d = dm; }
@@ -1332,7 +1339,7 @@ function drawHero() {
     ctx.drawImage(img, 0, 40, 64, 24, -bw / 2, -bh + bh * 40 / 64, bw, bh * 24 / 64);
     if (p.hurt > 0) { ctx.globalAlpha = 0.5; ctx.drawImage(getTint(img, '#ff4040'), -bw / 2, -bh, bw, bh); ctx.globalAlpha = 1; }
   }
-  const hx = pose.hx + lean, hy = pose.hy;
+  const hc = clampHand(pose.hx + lean, pose.hy), hx = hc.x, hy = hc.y;
   // espada en la mano (tamaño original 64x64, girada con RotSprite)
   const sw = curSword(), si = IMG[sw.sprite];
   if (okImg(si)) {
@@ -1545,7 +1552,7 @@ function updateHud() {
   setText('hp-val', Math.max(0, Math.ceil(p.hp)) + '/' + p.maxHp);
   if (hudEls['hp-fill']) hudEls['hp-fill'].style.width = clamp(p.hp / p.maxHp * 100, 0, 100) + '%';
   setText('wave-label', (state.phase === 'boss' || state.phase === 'bossintro') ? '¡JEFE!' : state.phase === 'stageclear' ? '¡SUPERADA!' : 'OLEADA ' + state.wave + '/' + st.waves);
-  setText('evo-label', w.name + ' · ' + (state.stage + 1) + '/' + w.stages.length);
+  setText('evo-label', w.name + ' · ' + (state.stage + 1) + '/' + w.stages.length + (state.phase === 'boss' || state.phase === 'bossintro' ? '' : ' · jefe en ' + Math.max(0, st.waves - state.wave + 1)));
   setText('gold-label', 'ORO: ' + save.gold + (save.stones ? '  ◆' + save.stones : ''));
   const sw = curSword();
   setText('sword-label', sw.name + ' Lv.' + lvlOf(sw.id));
