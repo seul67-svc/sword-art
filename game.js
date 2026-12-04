@@ -1254,35 +1254,28 @@ function sampleKeys(keys, t) {
 }
 
 function heroPose(p) {
-  const pose = { frame: 'heroIdle', dx: 0, dy: 0, lean: 0, sx: 1, sy: 1, hx: 3.5, hy: -7, rot: -0.25 };
+  const pose = { frame: 'hs_0_0', dx: 0, dy: 0, lean: 0, sx: 1, sy: 1, hx: 3.5, hy: -7, rot: -0.25 };
   const moving = Math.abs(p.vx) > 0.3;
   const breath = Math.sin(p.t * 0.07);
-  if (p.dash > 0) {
-    pose.frame = 'heroAttack'; pose.lean = 0.4; pose.sx = 1.12; pose.sy = 0.9; pose.hx = 5.6; pose.hy = -7.5; pose.rot = 0.85; pose.dx = 1;
-  } else if (p.swing >= 0) {
+  if (mode === 'dead') { pose.frame = 'hs_5_5'; pose.noSword = true; return pose; }
+  if (p.hurt > 6) { pose.frame = 'hs_5_2'; pose.rot = 0.4; }
+  else if (p.dash > 0) { pose.frame = 'hs_4_4'; pose.rot = 0.9; pose.sx = 1.05; }
+  else if (p.swing >= 0) {
     const s = p.swing, sk = sampleKeys(p.combo ? KEYS_B : KEYS_A, s);
-    pose.hx = sk.x; pose.hy = sk.y; pose.rot = sk.r;
-    pose.frame = 'heroAttack';
-    if (s < 4) { pose.dx = -0.2 * s; pose.lean = -0.03 * s; }
-    else if (s < 10) { const k = Math.min(1, (s - 4) / 3); pose.dx = lerp(-0.8, 1.8, k); pose.lean = lerp(-0.12, 0.16, k); pose.sx = 1 + 0.06 * k; pose.sy = 1 - 0.04 * k; }
-    else { const k = (s - 10) / 5; pose.dx = lerp(1.8, 0, k); pose.lean = lerp(0.16, 0, k); }
-  } else if (p.castT > 0) {
-    pose.frame = 'heroAttack'; pose.hx = 3.2; pose.hy = -12.5; pose.rot = -1.15; pose.lean = -0.06; pose.sy = 1.04;
-  } else if (!p.onGround) {
-    pose.frame = 'heroJump';
-    if (p.vz > 0) { pose.hx = 3.6; pose.hy = -10; pose.rot = -0.8; pose.sy = 1.06; pose.lean = -0.04; }
-    else { pose.hx = 3.2; pose.hy = -8.5; pose.rot = -0.05; pose.lean = 0.06; pose.sy = 1.03; }
-  } else if (moving) {
-    const ph = p.step;
-    pose.frame = HERO_STEP[Math.floor(ph) % 4];
-    const w = Math.sin(ph * Math.PI / 2);
-    pose.dy = -Math.abs(Math.cos(ph * Math.PI / 2)) * 0.5;
-    pose.lean = 0.07;
-    pose.hx = 3.6 + w * 0.5; pose.hy = -7 + Math.abs(w) * -0.5; pose.rot = -0.25 + w * 0.14;
+    pose.rot = sk.r;
+    const i = s < 3 ? 0 : s < 5 ? 1 : s < 7 ? 2 : s < 9 ? 3 : s < 12 ? 4 : 5;
+    pose.frame = p.combo ? 'hs_4_' + Math.min(i, 4) : 'hs_2_' + i;
+  } else if (p.castT > 0) { pose.frame = 'hs_2_1'; pose.rot = -1.15; }
+  else if (!p.onGround) { pose.frame = p.vz > 0 ? 'hs_3_4' : 'hs_3_5'; pose.rot = p.vz > 0 ? -0.8 : -0.05; }
+  else if (moving) {
+    pose.frame = 'hs_1_' + (Math.floor(p.step * 1.2) % 6);
+    pose.rot = -0.25 + Math.sin(p.step * Math.PI / 2) * 0.12;
   } else {
-    pose.sy = 1 + breath * 0.012; pose.hy = -7 + breath * 0.25; pose.rot = -0.25 + breath * 0.04;
+    pose.frame = 'hs_0_' + (Math.floor(p.t / 10) % 6);
+    pose.sy = 1 + breath * 0.008; pose.rot = -0.25 + breath * 0.04;
   }
-  if (p.hurt > 6) { pose.lean = -0.25; pose.hx = 2; pose.hy = -5; pose.rot = 0.4; pose.frame = 'heroIdle'; }
+  const hh = HERO_HAND[pose.frame];
+  if (hh) { pose.hx = hh[0] / 4; pose.hy = hh[1] / 4; }
   return pose;
 }
 
@@ -1319,7 +1312,7 @@ function drawRot(img, key, angle, pvx, pvy, work, x, y, f) {
   ctx.drawImage(c, sn(x) - s / 2, sn(y) - s / 2, s, s);
 }
 
-const SWORD_SCALE = 0.40;                // el sprite es 64x64; en mano se dibuja al 40%
+const SWORD_SCALE = 0.50;                // el sprite es 64x64; en mano se dibuja al 50%
 const ARM_L1 = 2.4, ARM_L2 = 2.6;        // manga y antebrazo+puño (tamaño real del sprite del héroe)
 const ARM_S = { x: 1.9, y: -9.3 };
 function clampHand(hx, hy) {
@@ -1346,7 +1339,6 @@ function drawArm(hx, hy, behind) {
 
 function drawHero() {
   const p = state.p;
-  if (mode === 'dead') return;
   if (p.onGround && Math.abs(p.vx) > 0.3) p.step += Math.abs(p.vx) * 0.5; else if (p.onGround) p.step = Math.round(p.step / 2) * 2 % 4;
   const pose = heroPose(p);
   const img = IMG[pose.frame];
@@ -1364,20 +1356,22 @@ function drawHero() {
   ctx.translate(sn(x + p.face * pose.dx), sn(y + pose.dy));
   ctx.scale(p.face, 1);
   // inclinación: desplaza la cabeza sin girar el sprite (mantiene los píxeles nítidos)
-  const lean = Math.round(pose.lean * 14) / SCALE;
+  const lean = 0;
   if (okImg(img)) {
-    ctx.drawImage(img, 0, 0, 64, 40, -bw / 2 + lean, -bh, bw, bh * 40 / 64);
-    ctx.drawImage(img, 0, 40, 64, 24, -bw / 2, -bh + bh * 40 / 64, bw, bh * 24 / 64);
+    ctx.drawImage(img, 0, 0, 64, 64, -bw / 2, -bh, bw, bh);
     if (p.hurt > 0) { ctx.globalAlpha = 0.5; ctx.drawImage(getTint(img, '#ff4040'), -bw / 2, -bh, bw, bh); ctx.globalAlpha = 1; }
   }
-  const hc = clampHand(pose.hx + lean, pose.hy), hx = hc.x, hy = hc.y;
-  // espada en la mano (tamaño original 64x64, girada con RotSprite)
+  const hx = pose.hx, hy = pose.hy;
   const sw = curSword(), si = IMG[sw.sprite];
-  if (okImg(si)) {
+  if (okImg(si) && !pose.noSword) {
     const pv = (typeof SWORD_PIV !== 'undefined' && SWORD_PIV[sw.sprite]) || { px: 0.28, py: 0.75 };
     drawRot(si, sw.sprite, pose.rot, pv.px, pv.py, 128, hx, hy, SWORD_SCALE);
+    // el puño se redibuja encima de la empuñadura para que la espada parezca agarrada
+    if (okImg(img)) {
+      const cx = 32 + hx * 4, cy = 64 + hy * 4, r = 5, k = bw * SCALE / 64;
+      ctx.drawImage(img, cx - r, cy - r, 2 * r, 2 * r, -bw / 2 + (cx - r) * k / SCALE, -bh + (cy - r) * k / SCALE, 2 * r * k / SCALE, 2 * r * k / SCALE);
+    }
   }
-  drawArm(hx, hy);
   if (p.swing >= 4 && p.swing < 11) {
     const k = (p.swing - 4) / 6, A = p.combo ? [1.0, -2.4] : [-2.5, 0.5];
     const head = lerp(A[0], A[1], k), tail = lerp(A[0], A[1], Math.max(0, k - 0.55));
@@ -1509,6 +1503,20 @@ function drawPlayerShot(s) {
   }
 }
 
+let zoomI = 3; const ZOOMS = [1, 1.5, 2, 2.6, 3.2];
+try { const z = parseInt(localStorage.getItem('swordart_zoom'), 10); if (z >= 0 && z < ZOOMS.length) zoomI = z; } catch (e) { /* */ }
+let camX = 160, camY = 0;
+function setZoom(d) { zoomI = clamp(zoomI + d, 0, ZOOMS.length - 1); try { localStorage.setItem('swordart_zoom2', zoomI); } catch (e) { /* */ } }
+function applyCamera() {
+  const z = ZOOMS[zoomI], vw = W / z, vh = H / z;
+  const tx = clamp(state.p.x, vw / 2, W - vw / 2);
+  const ty = clamp(FLOOR - state.p.z * 0.8 - vh * 0.64, 0, H - vh);
+  camX += (tx - camX) * 0.2; camY += (ty - camY) * 0.2;
+  const q = z * SCALE;
+  const cx = Math.round((camX - vw / 2) * q) / q, cy = Math.round(camY * q) / q;
+  ctx.scale(z, z); ctx.translate(-cx, -cy);
+}
+
 function draw() {
   ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
   ctx.imageSmoothingEnabled = false;
@@ -1516,6 +1524,7 @@ function draw() {
   if (!state) { ctx.fillStyle = '#0d0e15'; ctx.fillRect(0, 0, W, H); return; }
   ctx.save();
   if (state.shake > 0.3) ctx.translate(sn(rand(-1, 1) * state.shake * 0.5), sn(rand(-1, 1) * state.shake * 0.5));
+  applyCamera();
   drawBackground();
   state.zones.forEach(drawZone);
   state.pick.forEach(drawPickup);
@@ -1642,6 +1651,9 @@ bindHold('btn-attack', 'attack');
 bindHold('btn-jump', 'jump');
 bindTap('btn-jump', () => { state.p.jumpBuf = 8; });
 bindTap('btn-skill', trySkill);
+const zin = $('btn-zin'), zout = $('btn-zout');
+if (zin) zin.addEventListener('pointerdown', ev => { ev.preventDefault(); setZoom(1); });
+if (zout) zout.addEventListener('pointerdown', ev => { ev.preventDefault(); setZoom(-1); });
 bindTap('btn-switch', switchSword);
 bindTap('btn-upgrade', () => {
   if (!upgradeSword()) { popup(state.p.x, FLOOR - 30, upgradeCost() === Infinity ? 'Nivel máximo' : 'Oro insuficiente', '#ff6b6b'); }
