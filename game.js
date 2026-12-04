@@ -150,6 +150,14 @@ const FAMCOL = {
   efire: '#ef7d57', ewater: '#41a6f6', eearth: '#8a5a30', ewind: '#a7f0c0', ethunder: '#fff27a', elight: '#fff4c2', eshadow: '#7a4ad6'
 };
 
+/* Efectos de ataques enemigos (celdas fila,col de la hoja de efectos) */
+const EFX_PROJ = { fire: [2, 3], water: [6, 4], bolt: [8, 4], shadow: [8, 4], bone: [7, 6], spark: [9, 3], light: [9, 0], wind: [6, 4] };
+const EFX_HIT = { fire: [2, 8], water: [6, 8], bolt: [4, 8], shadow: [8, 8], bone: [7, 8], spark: [9, 8], light: [9, 6], wind: [6, 6], mud: [5, 7], wave: [5, 7] };
+const EFX_SHOCK = { ice: [3, 8], efire: [5, 8], ethunder: [6, 8], ewater: [0, 7], eshadow: [8, 6], elight: [9, 8], ewind: [6, 6] };
+const EFX_BLINK = { wraith: [4, 7], eshadow: [8, 7], ewind: [6, 5], elight: [9, 7], ethunder: [6, 3] };
+const EFX_SUMMON = { ice: [0, 7], efire: [5, 6], wraith: [4, 6], eshadow: [8, 5], ethunder: [6, 6] };
+function efxHit(kind, x, z) { const f = EFX_HIT[kind]; if (f) fxAnim(f[0], f[1], x, Math.max(0, z - 4), 20, 12, { bottom: true, grow: true }); }
+
 function newPlayer() {
   return {
     x: 60, z: 0, vx: 0, vz: 0, face: 1, hp: 100, maxHp: 100, onGround: true, coyote: 0, jumpBuf: 0,
@@ -589,6 +597,7 @@ function shock(e, r, dmg, slow, waves) {
   state.shake = Math.max(state.shake, 5);
   dust(e.x, 10, 1); dust(e.x, 10, -1);
   burst(e.x, 2, '#c9b98a', 8);
+  { const f = EFX_SHOCK[e.d.family] || [5, 7]; fxAnim(f[0], f[1], e.x, 0, Math.max(26, r * 2.1), 16, { bottom: true, grow: true }); }
   if (p.z < 8 && Math.abs(p.x - e.x) < r + 4) {
     if (hitPlayer(dmg * e.dmgMul, e.x) && slow) p.slow = slow;
   }
@@ -633,7 +642,7 @@ function execAbility(e) {
     }
     case 'stomp': shock(e, a.r, a.dmg, a.slow, a.waves); e.state = 'recover'; e.tt = 18; break;
     case 'sweep': {
-      state.fx.push(slashFx(e.x + dir * 8, e.z + e.bh * 0.4, dir, '#ffffff', 14));
+      fxAnim(7, 0, e.x + dir * 10, e.z + e.bh * 0.45, 26, 12, { flip: dir < 0 });
       if (Math.abs(p.x - e.x) < a.range + 6 && Math.sign(p.x - e.x) === dir && p.z < 14) hitPlayer(a.dmg * e.dmgMul, e.x);
       e.state = 'recover'; e.tt = 14; break;
     }
@@ -658,14 +667,18 @@ function execAbility(e) {
         const c = spawnEnemy(a.id, clamp(e.x + (i % 2 ? 1 : -1) * (14 + i * 6), 4, W - 4));
         c.spawnT = 10; c.vz = 2; c.hp = Math.round(c.hp * 0.8); c.maxHp = c.hp;
         burst(c.x, 6, FAMCOL[c.d.family] || '#fff', 8);
+        { const sf = EFX_SUMMON[e.d.family] || [4, 6]; fxAnim(sf[0], sf[1], c.x, 0, 28, 18, { bottom: true, grow: true }); }
       }
       e.state = 'recover'; e.tt = 20; break;
     }
     case 'blink': {
       const side = Math.random() < 0.5 ? -1 : 1;
+      const bf = EFX_BLINK[e.d.family] || [4, 7];
       burst(e.x, e.z + e.bh / 2, FAMCOL[e.d.family] || '#fff', 10);
+      fxAnim(bf[0], bf[1], e.x, e.z + e.bh / 2, 26, 14);
       e.x = clamp(p.x + side * rand(38, 60), 8, W - 8);
       burst(e.x, e.z + e.bh / 2, FAMCOL[e.d.family] || '#fff', 10);
+      fxAnim(bf[0], bf[1], e.x, e.z + e.bh / 2, 26, 14, { grow: true });
       e.face = sgn(p.x - e.x);
       e.state = 'recover'; e.tt = 12; break;
     }
@@ -728,7 +741,8 @@ function updateEnemy(e) {
       if (d.keep) { if (dist < d.keep - 12) want = -dir; else if (dist > d.keep + 12) want = dir; }
       else if (dist > 5) want = dir;
       // los que huyen quedan contra el borde: en ese caso se acercan
-      if (d.keep && ((e.x < 14 && want < 0) || (e.x > W - 14 && want > 0))) want = dir;
+      if (d.keep && ((e.x < 30 && want < 0) || (e.x > W - 30 && want > 0))) e.pushT = 80;
+      if (e.pushT > 0) { e.pushT--; want = dir; }
       // cualquier enemigo pegado a una esquina sale hacia el jugador
       if (!want && ((e.x < 10 && dir > 0) || (e.x > W - 10 && dir < 0)) && dist > 20) want = dir;
       if (d.move === 'hop') {
@@ -788,15 +802,15 @@ function updateEnemyShots() {
     if (s.lob) {
       if (s.z <= 0 && s.t > 4) {
         s.life = 0;
-        sparks(s.x, 2, PK[s.kind], 8);
+        sparks(s.x, 2, PK[s.kind], 8); efxHit(s.kind, s.x, 2);
         if (Math.abs(p.x - s.x) < 11 && p.z < 10 && hitPlayer(s.dmg, s.x) && s.slow) p.slow = s.slow;
         if (s.zone) spawnZone({ kind: 'pool', x: s.x, w: 22, life: 200, slow: 40, dmg: s.kind === 'fire' ? 4 : 0, style: s.kind, owner: 'enemy' });
       }
     } else if (s.ground) {
-      if (Math.abs(p.x - s.x) < 5 && p.z < 6 && hitPlayer(s.dmg, s.x - s.vx)) s.life = 0;
+      if (Math.abs(p.x - s.x) < 5 && p.z < 6 && hitPlayer(s.dmg, s.x - s.vx)) { s.life = 0; efxHit('wave', s.x, 0); }
     } else {
       if (s.z < -2 || s.z > 150) s.life = 0;
-      if (Math.abs(p.x - s.x) < 5 && Math.abs((p.z + 7) - s.z) < 9 && hitPlayer(s.dmg, s.x - s.vx)) { s.life = 0; if (s.slow) p.slow = s.slow; sparks(s.x, s.z, PK[s.kind], 6); }
+      if (Math.abs(p.x - s.x) < 5 && Math.abs((p.z + 7) - s.z) < 9 && hitPlayer(s.dmg, s.x - s.vx)) { s.life = 0; if (s.slow) p.slow = s.slow; sparks(s.x, s.z, PK[s.kind], 6); efxHit(s.kind, s.x, s.z); }
     }
   }
   state.eprojs = state.eprojs.filter(s => s.life > 0);
@@ -1436,6 +1450,8 @@ function drawZone(z) {
     } else {
       const k = Math.min(1, (z.t - z.delay) / 5), fade = z.t > z.delay + z.up ? 1 - (z.t - z.delay - z.up) / 10 : 1;
       const h = 16 * k * Math.max(0, fade);
+      const sc = z.style === 'ice' ? [0, 7] : z.style === 'bone' ? [1, 5] : null;
+      if (sc && IMG['fx_' + sc[0] + '_' + sc[1]]) { drawFxSpr(sc[0], sc[1], z.x, 0, 30 * Math.max(0.15, k), { a: Math.max(0, fade), bottom: true }); ctx.restore(); return; }
       ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(sn(z.x) - 4, FLOOR); ctx.lineTo(sn(z.x), FLOOR - h); ctx.lineTo(sn(z.x) + 4, FLOOR); ctx.fill();
       ctx.fillStyle = '#ffffff'; ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.moveTo(sn(z.x) - 1, FLOOR); ctx.lineTo(sn(z.x), FLOOR - h); ctx.lineTo(sn(z.x) + 1, FLOOR); ctx.fill();
     }
@@ -1446,6 +1462,7 @@ function drawZone(z) {
       ctx.globalAlpha = 0.9; ctx.strokeStyle = '#c36bff'; ctx.lineWidth = 0.6; ctx.stroke();
     } else {
       const k = (z.t - z.delay) / (z.up + 6);
+      if (IMG.fx_4_8 && drawFxSpr(4, 8, z.x, 0, 46 * Math.min(1, 0.3 + k * 2), { a: Math.max(0, 1 - k), bottom: true })) { ctx.restore(); return; }
       ctx.globalAlpha = Math.max(0, 1 - k); ctx.fillStyle = '#a78bd6'; ctx.fillRect(sn(z.x) - z.r * 0.7, FLOOR - 40 * Math.min(1, k * 3), z.r * 1.4, 40 * Math.min(1, k * 3));
       ctx.fillStyle = '#ffffff'; ctx.fillRect(sn(z.x) - 2, FLOOR - 40 * Math.min(1, k * 3), 4, 40 * Math.min(1, k * 3));
     }
@@ -1477,7 +1494,13 @@ function drawPickup(k) {
 function drawEnemyShot(s) {
   const x = sn(s.x), y = sn(FLOOR - s.z), c = PK[s.kind] || '#fff';
   ctx.save();
-  if (s.kind === 'wave') {
+  const pf = EFX_PROJ[s.kind], pim = pf && IMG['fx_' + pf[0] + '_' + pf[1]];
+  if (s.kind !== 'wave' && okImg(pim)) {
+    const ang = Math.atan2(-s.vz, Math.abs(s.vx) || 0.01);
+    ctx.globalAlpha = 0.3; ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, 4, 0, 6.3); ctx.fill(); ctx.globalAlpha = 1;
+    ctx.translate(x, y); ctx.scale(s.vx < 0 ? -1 : 1, 1); ctx.rotate(pf[0] === 9 ? s.t * 0.2 : ang);
+    ctx.drawImage(pim, -7, -7, 14, 14);
+  } else if (s.kind === 'wave') {
     ctx.fillStyle = c; ctx.fillRect(x - 3, FLOOR - 4, 6, 4); ctx.fillStyle = '#e0c8a0'; ctx.fillRect(x - 2, FLOOR - 5, 3, 2);
   } else {
     ctx.globalAlpha = 0.35; ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, 5, 0, 6.3); ctx.fill();
