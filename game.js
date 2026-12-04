@@ -864,6 +864,8 @@ function swingDamage() {
     if (p.z > e.z + e.bh || p.z + 20 < e.z) return;
     const crit = Math.random() < 0.12;
     hurtEnemy(e, curDmg(), { dir: p.face, crit, kb: 1.8 });
+    const fr = FX_ROW[sw.id];
+    if (fr != null) fxAnim(fr, FX_IMPACT[fr], e.x, e.z, crit ? 22 : 16, 10, { bottom: true, grow: true });
     hits++;
   });
   if (hits) { state.hitstop = Math.max(state.hitstop, 3); state.shake = Math.max(state.shake, 2); }
@@ -973,6 +975,24 @@ function updatePlayer() {
 /* ---------------------------------------------------------------------
    Habilidades de espadas
    --------------------------------------------------------------------- */
+function drawFxSpr(r, c, x, z, size, opt) {
+  const im = IMG['fx_' + r + '_' + c];
+  if (!okImg(im)) return false;
+  opt = opt || {};
+  ctx.save(); ctx.globalAlpha = opt.a == null ? 1 : opt.a;
+  ctx.translate(sn(x), sn(FLOOR - z));
+  if (opt.flip) ctx.scale(-1, 1);
+  ctx.drawImage(im, -size / 2, opt.bottom ? -size : -size / 2, size, size);
+  ctx.restore(); return true;
+}
+function fxAnim(r, c, x, z, size, life, opt) {
+  opt = opt || {};
+  state.fx.push({ t: 0, update() { return ++this.t < life; }, draw() {
+    const k = this.t / life;
+    drawFxSpr(r, c, x, z, size * (opt.grow ? 0.6 + 0.5 * k : 1), { a: Math.min(1, (1 - k) * 1.6), bottom: opt.bottom, flip: opt.flip });
+  } });
+}
+
 function slashFx(x, z, dir, color, life) {
   return { t: 0, life, update() { return ++this.t < this.life; }, draw() {
     const k = this.t / this.life;
@@ -990,6 +1010,7 @@ function explosion(x, z, r, dmg, color, opts) {
   });
   burst(x, z, color, 18);
   state.shake = Math.max(state.shake, 4);
+  { const f = (opts && opts.fxr) || [5, 8]; fxAnim(f[0], f[1], x, Math.max(0, z - 2), r * 2.4, 14, { bottom: true, grow: true }); }
   state.fx.push({ t: 0, update() { return ++this.t < 12; }, draw() {
     const k = this.t / 12;
     ctx.save(); ctx.globalAlpha = 0.8 * (1 - k); ctx.fillStyle = color;
@@ -1022,6 +1043,7 @@ const SKILLS = {
       }, draw() {
         if (this.t < 0) return;
         const k = this.t / this.life;
+        if (drawFxSpr(6, 3, e.x, 0, 48, { a: 1 - k, bottom: true })) { drawFxSpr(6, 8, e.x, 0, 22, { a: 1 - k, bottom: true }); return; }
         ctx.save(); ctx.globalAlpha = 1 - k; ctx.strokeStyle = '#e8fbff'; ctx.lineWidth = 2;
         ctx.beginPath(); let x = e.x, y = 0; ctx.moveTo(sn(x), 0);
         const seed = e.x * 7 + this.t;
@@ -1043,6 +1065,7 @@ const SKILLS = {
       return this.t < 90;
     }, draw() {
       const r = 8 + Math.sin(this.t * 0.3) * 1.5, k = Math.min(1, this.t / 10) * Math.min(1, (90 - this.t) / 10);
+      if (drawFxSpr(4, 6, cx, 18, (r + 14) * 2.6, { a: k })) return;
       ctx.save(); ctx.globalAlpha = k; ctx.fillStyle = '#2a1a4a'; ctx.beginPath(); ctx.arc(sn(cx), sn(FLOOR - 18), r + 4, 0, 6.3); ctx.fill();
       ctx.fillStyle = '#a78bd6'; ctx.globalAlpha = 0.6 * k; ctx.beginPath(); ctx.arc(sn(cx), sn(FLOOR - 18), r + 7, 0, 6.3); ctx.fill();
       ctx.globalAlpha = k; ctx.fillStyle = '#0d0e15'; ctx.beginPath(); ctx.arc(sn(cx), sn(FLOOR - 18), r, 0, 6.3); ctx.fill(); ctx.restore();
@@ -1054,7 +1077,7 @@ const SKILLS = {
       const tx = clamp(p.x + p.face * (24 + i * 14) + rand(-8, 8), 8, W - 8);
       state.fx.push({ t: -i * 8, update() {
         this.t++;
-        if (this.t === 18) explosion(tx, 4, 18, dmg, '#a78bd6');
+        if (this.t === 18) explosion(tx, 4, 18, dmg, '#a78bd6', { fxr: [8, 6] });
         return this.t < 20;
       }, draw() {
         if (this.t < 0 || this.t >= 18) return;
@@ -1075,6 +1098,7 @@ const SKILLS = {
       return this.t < 18;
     }, draw() {
       const k = this.t / 18, r = this.t * 5;
+      if (drawFxSpr(9, 6, cx, 8, Math.max(8, r * 2), { a: 1 - k }) ) { drawFxSpr(9, 3, cx, 14, 20 * (1 - k * 0.5), { a: 1 - k }); return; }
       ctx.save(); ctx.globalAlpha = 1 - k; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.ellipse(sn(cx), sn(FLOOR - 8), r, r * 0.45, 0, 0, 6.3); ctx.stroke();
       ctx.strokeStyle = '#fff4c2'; ctx.lineWidth = 6; ctx.globalAlpha = 0.3 * (1 - k); ctx.stroke(); ctx.restore();
@@ -1091,6 +1115,7 @@ const SKILLS = {
       }
       return this.t < 30;
     }, draw() {
+      if (this.t < 14) drawFxSpr(9, 3, ox, 9, 18 + this.t, { a: 1 - this.t / 16 });
       if (this.t < 6) { ctx.save(); ctx.fillStyle = '#fff4c2'; ctx.globalAlpha = this.t / 6; ctx.beginPath(); ctx.arc(sn(ox), sn(FLOOR - 9), 4 + this.t / 2, 0, 6.3); ctx.fill(); ctx.restore(); return; }
       const k = (this.t - 6) / 24, h = (this.t < 12 ? 2 : 12) * (1 - k * 0.6);
       const x0 = dir > 0 ? ox : 0, w = dir > 0 ? W - ox : ox;
@@ -1110,7 +1135,7 @@ const SKILLS = {
       if (e.alive && Math.abs(e.x - cx) < 75) { hurtEnemy(e, dmg, { kb: 0, pierce: true }); if (e.alive && !e.boss) e.frozen = 110; else if (e.alive) e.stun = 0; }
     });
     state.fx.push({ t: 0, update() { this.t++; for (let i = 0; i < 2; i++) state.parts.push({ x: cx + rand(-70, 70), z: rand(2, 30), vx: rand(-0.3, 0.3), vz: rand(-0.2, 0.5), g: 0, life: 24, max: 24, color: i ? '#dff3ff' : '#73eff7', size: 1.8 }); return this.t < 16; },
-      draw() { const k = this.t / 16; ctx.save(); ctx.globalAlpha = 0.45 * (1 - k); ctx.fillStyle = '#c9ecf8'; ctx.beginPath(); ctx.ellipse(sn(cx), sn(FLOOR - 4), 75 * (0.4 + k * 0.6), 12, 0, 0, 6.3); ctx.fill(); ctx.restore(); } });
+      draw() { const k = this.t / 16; [-52, -26, 0, 26, 52].forEach((o, i) => drawFxSpr(3, i % 2 ? 3 : 8, cx + o, 0, 30 + (i % 3) * 6, { a: Math.min(1, (1 - k) * 1.8), bottom: true })); ctx.save(); ctx.globalAlpha = 0.45 * (1 - k); ctx.fillStyle = '#c9ecf8'; ctx.beginPath(); ctx.ellipse(sn(cx), sn(FLOOR - 4), 75 * (0.4 + k * 0.6), 12, 0, 0, 6.3); ctx.fill(); ctx.restore(); } });
     state.shake = 3;
   },
   quake(p, sw) {
@@ -1128,6 +1153,7 @@ const SKILLS = {
       }, draw() {
         if (this.t < 0) return;
         const k = this.t / 16, h = 20 * Math.sin(k * Math.PI);
+        if (drawFxSpr(5, 6, x, 0, 12 + 18 * Math.sin(k * Math.PI), { a: 1 - k * 0.6, bottom: true })) return;
         ctx.save(); ctx.fillStyle = '#ef7d57'; ctx.fillRect(sn(x) - 4, sn(FLOOR - h), 8, h);
         ctx.fillStyle = '#ffcd75'; ctx.fillRect(sn(x) - 2, sn(FLOOR - h), 4, h); ctx.restore();
       } });
@@ -1355,9 +1381,15 @@ function drawHero() {
   if (p.swing >= 4 && p.swing < 11) {
     const k = (p.swing - 4) / 6, A = p.combo ? [1.0, -2.4] : [-2.5, 0.5];
     const head = lerp(A[0], A[1], k), tail = lerp(A[0], A[1], Math.max(0, k - 0.55));
+    const fr = FX_ROW[sw.id], fl = FX_SLASH[fr], fim = fl && IMG['fx_' + fr + '_' + fl[Math.min(fl.length - 1, Math.floor(k * fl.length))]];
+    if (okImg(fim)) {
+      ctx.save(); ctx.globalAlpha = 1 - k * 0.6; ctx.translate(7, -8); if (p.combo) ctx.scale(1, -1);
+      ctx.drawImage(fim, -12, -12, 24, 24); ctx.restore();
+    } else {
     ctx.save(); ctx.globalAlpha = 0.75 * (1 - k * 0.7); ctx.strokeStyle = sw.color; ctx.lineWidth = 2.6 * (1 - k * 0.5);
     ctx.beginPath(); ctx.arc(2.5, -7.5, 8.5, tail, head, A[1] < A[0]); ctx.stroke();
     ctx.globalAlpha *= 0.45; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.arc(2.5, -7.5, 7.5, tail, head, A[1] < A[0]); ctx.stroke(); ctx.restore();
+    }
   }
   ctx.restore();
   ctx.globalAlpha = 1;

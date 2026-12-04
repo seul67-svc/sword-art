@@ -416,6 +416,11 @@ const SPRITE_FILES = {
 };
 SWORDS.forEach(s => { SPRITE_FILES[s.sprite] = 'assets/' + s.sprite + '.png'; });
 ENEMY_ORDER.forEach(k => { SPRITE_FILES['enemy_' + k] = 'assets/enemy_' + k + '.png'; });
+// Efectos de habilidades (hoja 9 columnas x 10 filas, una fila por espada)
+const FX_ROW = { dragon: 0, dream: 1, star: 2, frost: 3, void: 4, fire: 5, thunder: 6, katana: 7, cosmic: 8, solar: 9 };
+const FX_SLASH = [[3, 4], [4, 4], [3, 7], [4, 6], [2, 3], [1, 2], [2, 4], [0, 2, 4], [3, 4], [1, 2]];
+const FX_IMPACT = [7, 3, 8, 8, 8, 8, 8, 3, 6, 3];
+for (let r = 0; r < 10; r++) for (let c = 0; c < 9; c++) SPRITE_FILES['fx_' + r + '_' + c] = 'assets/fx/fx_' + r + '_' + c + '.png';
 Object.keys(CHESTS).forEach(k => { SPRITE_FILES[CHESTS[k].sprite] = 'assets/' + CHESTS[k].sprite + '.png'; });
 
 /* Medidas de la caja opaca de cada sprite de enemigo (meta.js); respaldo si falta */
