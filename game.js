@@ -1268,7 +1268,7 @@ function heroPose(p) {
   } else if (p.castT > 0) { pose.frame = 'hs_2_1'; pose.rot = -1.15; }
   else if (!p.onGround) { pose.frame = p.vz > 0 ? 'hs_3_4' : 'hs_3_5'; pose.rot = p.vz > 0 ? -0.8 : -0.05; }
   else if (moving) {
-    pose.frame = 'hs_1_' + (Math.floor(p.step * 1.2) % 6);
+    pose.frame = 'hs_1_' + [0, 1, 2, 3, 2, 1][Math.floor(p.step * 1.0) % 6];
     pose.rot = -0.25 + Math.sin(p.step * Math.PI / 2) * 0.12;
   } else {
     pose.frame = 'hs_0_' + (Math.floor(p.t / 10) % 6);
@@ -1507,14 +1507,31 @@ let zoomI = 3; const ZOOMS = [1, 1.5, 2, 2.6, 3.2];
 try { const z = parseInt(localStorage.getItem('swordart_zoom'), 10); if (z >= 0 && z < ZOOMS.length) zoomI = z; } catch (e) { /* */ }
 let camX = 160, camY = 0;
 function setZoom(d) { zoomI = clamp(zoomI + d, 0, ZOOMS.length - 1); try { localStorage.setItem('swordart_zoom2', zoomI); } catch (e) { /* */ } }
+let camZ = 2.6, camL = 0;
 function applyCamera() {
-  const z = ZOOMS[zoomI], vw = W / z, vh = H / z;
-  const tx = clamp(state.p.x, vw / 2, W - vw / 2);
-  const ty = clamp(FLOOR - state.p.z * 0.8 - vh * 0.64, 0, H - vh);
+  const p = state.p;
+  // encuadre: incluye a los enemigos cercanos (los que disparan de lejos) sin alejar de más
+  let lo = p.x, hi = p.x;
+  state.enemies.forEach(e => { if (e.alive && Math.abs(e.x - p.x) < 115) { lo = Math.min(lo, e.x); hi = Math.max(hi, e.x); } });
+  const fit = W / (hi - lo + 56);
+  const tz = clamp(Math.min(ZOOMS[zoomI], fit), 1, ZOOMS[zoomI]);
+  camZ += (tz - camZ) * 0.06;
+  const z = camZ, vw = W / z, vh = H / z;
+  const tx = clamp((lo + hi) / 2 * 0.5 + p.x * 0.5, vw / 2, W - vw / 2);
+  const ty = clamp(FLOOR - p.z * 0.8 - vh * 0.64, 0, H - vh);
   camX += (tx - camX) * 0.2; camY += (ty - camY) * 0.2;
   const q = z * SCALE;
   const cx = Math.round((camX - vw / 2) * q) / q, cy = Math.round(camY * q) / q;
+  camL = cx;
   ctx.scale(z, z); ctx.translate(-cx, -cy);
+}
+function drawOffscreen() {
+  let l = 0, r = 0; const vw = W / camZ;
+  state.enemies.forEach(e => { if (!e.alive) return; if (e.x < camL - 2) l++; else if (e.x > camL + vw + 2) r++; });
+  ctx.save(); ctx.font = 'bold 9px "Courier New", monospace'; ctx.textBaseline = 'middle';
+  if (l) { ctx.fillStyle = 'rgba(228,59,68,.85)'; ctx.textAlign = 'left'; ctx.fillText('◀ ' + l, 3, 100); }
+  if (r) { ctx.fillStyle = 'rgba(228,59,68,.85)'; ctx.textAlign = 'right'; ctx.fillText(r + ' ▶', W - 3, 100); }
+  ctx.restore();
 }
 
 function draw() {
@@ -1554,6 +1571,7 @@ function draw() {
   });
   ctx.globalAlpha = 1;
   ctx.restore();
+  drawOffscreen();
   drawOverlayHud();
   if (state.flash > 0) { ctx.save(); ctx.globalAlpha = 0.12 * state.flash / 4; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); ctx.restore(); }
 }
