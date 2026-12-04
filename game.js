@@ -728,7 +728,9 @@ function updateEnemy(e) {
       if (d.keep) { if (dist < d.keep - 12) want = -dir; else if (dist > d.keep + 12) want = dir; }
       else if (dist > 5) want = dir;
       // los que huyen quedan contra el borde: en ese caso se acercan
-      if (d.keep && ((e.x < 12 && want < 0) || (e.x > W - 12 && want > 0))) want = 0;
+      if (d.keep && ((e.x < 14 && want < 0) || (e.x > W - 14 && want > 0))) want = dir;
+      // cualquier enemigo pegado a una esquina sale hacia el jugador
+      if (!want && ((e.x < 10 && dir > 0) || (e.x > W - 10 && dir < 0)) && dist > 20) want = dir;
       if (d.move === 'hop') {
         if (!airborne) {
           e.vx *= 0.7;
@@ -1266,10 +1268,11 @@ function heroPose(p) {
     const i = s < 3 ? 0 : s < 5 ? 1 : s < 7 ? 2 : s < 9 ? 3 : s < 12 ? 4 : 5;
     pose.frame = p.combo ? 'hs_4_' + Math.min(i, 4) : 'hs_2_' + i;
   } else if (p.castT > 0) { pose.frame = 'hs_2_1'; pose.rot = -1.15; }
-  else if (!p.onGround) { pose.frame = p.vz > 0 ? 'hs_3_4' : 'hs_3_5'; pose.rot = p.vz > 0 ? -0.8 : -0.05; }
+  else if (!p.onGround) { pose.frame = p.vz > 1.2 ? 'hw_2_1' : p.vz > 0.3 ? 'hw_2_2' : p.vz > -0.8 ? 'hw_2_3' : 'hw_2_4'; pose.rot = p.vz > 0 ? -0.8 : -0.05; }
   else if (moving) {
-    pose.frame = 'hs_1_' + [0, 1, 2, 3, 2, 1][Math.floor(p.step * 1.0) % 6];
-    pose.rot = -0.25 + Math.sin(p.step * Math.PI / 2) * 0.12;
+    const run = Math.abs(p.vx) > 1.1;
+    pose.frame = run ? 'hw_1_' + (Math.floor(p.step * 0.45) % 8) : 'hw_0_' + (Math.floor(p.step * 0.6) % 8);
+    pose.rot = run ? -0.5 + Math.sin(p.step * 0.8) * 0.1 : -0.25 + Math.sin(p.step * 0.75) * 0.1;
   } else {
     pose.frame = 'hs_0_' + (Math.floor(p.t / 10) % 6);
     pose.sy = 1 + breath * 0.008; pose.rot = -0.25 + breath * 0.04;
