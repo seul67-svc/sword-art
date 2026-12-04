@@ -1293,7 +1293,7 @@ function drawRot(img, key, angle, pvx, pvy, work, x, y, f) {
   ctx.drawImage(c, sn(x) - s / 2, sn(y) - s / 2, s, s);
 }
 
-const SWORD_SCALE = 0.62;                // el sprite es 64x64; en mano se dibuja más pequeño
+const SWORD_SCALE = 0.40;                // el sprite es 64x64; en mano se dibuja al 40%
 const ARM_L1 = 2.4, ARM_L2 = 2.6;        // manga y antebrazo+puño (tamaño real del sprite del héroe)
 const ARM_S = { x: 1.9, y: -9.3 };
 function clampHand(hx, hy) {
@@ -1356,8 +1356,8 @@ function drawHero() {
     const k = (p.swing - 4) / 6, A = p.combo ? [1.0, -2.4] : [-2.5, 0.5];
     const head = lerp(A[0], A[1], k), tail = lerp(A[0], A[1], Math.max(0, k - 0.55));
     ctx.save(); ctx.globalAlpha = 0.75 * (1 - k * 0.7); ctx.strokeStyle = sw.color; ctx.lineWidth = 2.6 * (1 - k * 0.5);
-    ctx.beginPath(); ctx.arc(2.5, -7.5, 12, tail, head, A[1] < A[0]); ctx.stroke();
-    ctx.globalAlpha *= 0.45; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.arc(2.5, -7.5, 11, tail, head, A[1] < A[0]); ctx.stroke(); ctx.restore();
+    ctx.beginPath(); ctx.arc(2.5, -7.5, 8.5, tail, head, A[1] < A[0]); ctx.stroke();
+    ctx.globalAlpha *= 0.45; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.arc(2.5, -7.5, 7.5, tail, head, A[1] < A[0]); ctx.stroke(); ctx.restore();
   }
   ctx.restore();
   ctx.globalAlpha = 1;
