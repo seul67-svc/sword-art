@@ -135,7 +135,7 @@ const ENEMIES = {
     skills: 'Armadura (-25% daño) · Pisotón que ralentiza'
   },
   ice_b: {
-    name: 'Coloso de Cristal', family: 'ice', tier: 'b', world: 1, hp: 520, speed: 0.45, dps: 24, gold: 50, move: 'walk', armor: 0.3,
+    name: 'Coloso de Cristal', family: 'ice', tier: 'b', frames: 4, world: 1, hp: 520, speed: 0.45, dps: 24, gold: 50, move: 'walk', armor: 0.3,
     abilities: [
       { t: 'spikes', cd: 230, tele: 30, n: 5, gap: 15, dmg: 14, kind: 'ice' },
       { t: 'summon', cd: 560, tele: 34, id: 'ice_s', n: 2, max: 4 },
@@ -157,7 +157,7 @@ const ENEMIES = {
     skills: 'Escupe baba que ralentiza'
   },
   slime_b: {
-    name: 'Titán Gelatinoso', family: 'slime', tier: 'b', world: 1, hp: 480, speed: 0.8, dps: 24, gold: 55, move: 'hop',
+    name: 'Titán Gelatinoso', family: 'slime', tier: 'b', frames: 4, world: 1, hp: 480, speed: 0.8, dps: 24, gold: 55, move: 'hop',
     abilities: [
       { t: 'leap', cd: 260, tele: 24, dmg: 15, r: 44, waves: false },
       { t: 'summon', cd: 520, tele: 34, id: 'slime_s', n: 3, max: 5 }
@@ -179,7 +179,7 @@ const ENEMIES = {
     skills: 'Bolas de barro en arco'
   },
   mud_b: {
-    name: 'Abominación de Lodo', family: 'mud', tier: 'b', world: 1, hp: 560, speed: 0.45, dps: 24, gold: 60, move: 'walk',
+    name: 'Abominación de Lodo', family: 'mud', tier: 'b', frames: 4, world: 1, hp: 560, speed: 0.45, dps: 24, gold: 60, move: 'walk',
     abilities: [
       { t: 'stomp', cd: 240, tele: 24, r: 48, dmg: 14, waves: true },
       { t: 'lob', cd: 200, tele: 20, proj: 'mud', dmg: 9, slow: 100, zone: true, n: 3 },
@@ -204,7 +204,7 @@ const ENEMIES = {
     skills: 'Teletransporte · Orbes arcanos'
   },
   wraith_b: {
-    name: 'Arconte Violeta', family: 'wraith', tier: 'b', world: 1, hp: 520, speed: 0.6, dps: 24, gold: 65, move: 'float', keep: 70,
+    name: 'Arconte Violeta', family: 'wraith', tier: 'b', frames: 4, world: 1, hp: 520, speed: 0.6, dps: 24, gold: 65, move: 'float', keep: 70,
     abilities: [
       { t: 'bolts', cd: 180, tele: 20, n: 5, spread: 0.9, proj: 'bolt', dmg: 9 },
       { t: 'blink', cd: 320 },
@@ -229,7 +229,7 @@ const ENEMIES = {
     skills: 'Coraza (-20% daño) · Embestida larga'
   },
   gul_b: {
-    name: 'Devastador Sepulcral', family: 'gul', tier: 'b', world: 0, hp: 600, speed: 0.5, dps: 26, gold: 70, move: 'walk', armor: 0.1,
+    name: 'Devastador Sepulcral', family: 'gul', tier: 'b', frames: 4, world: 0, hp: 600, speed: 0.5, dps: 26, gold: 70, move: 'walk', armor: 0.1,
     abilities: [
       { t: 'leap', cd: 250, tele: 26, dmg: 18, r: 46, waves: true },
       { t: 'summon', cd: 540, tele: 34, id: 'gul_s', n: 2, max: 4 }
@@ -250,7 +250,7 @@ const ENEMIES = {
     skills: 'Proyectiles de hueso'
   },
   skel_b: {
-    name: 'Archilich', family: 'skel', tier: 'b', world: 0, hp: 640, speed: 0.4, dps: 24, gold: 75, move: 'walk', keep: 70,
+    name: 'Archilich', family: 'skel', tier: 'b', frames: 4, world: 0, hp: 640, speed: 0.4, dps: 24, gold: 75, move: 'walk', keep: 70,
     abilities: [
       { t: 'bolts', cd: 170, tele: 20, n: 5, spread: 0.8, proj: 'bone', dmg: 9 },
       { t: 'spikes', cd: 260, tele: 30, n: 5, gap: 16, dmg: 14, kind: 'bone' },
@@ -272,7 +272,7 @@ const ENEMIES = {
     skills: 'Coraza (-20% daño) · Mazazo con ondas de choque'
   },
   orc_b: {
-    name: 'Señor Orco', family: 'orc', tier: 'b', world: 0, hp: 700, speed: 0.5, dps: 28, gold: 85, move: 'walk', armor: 0.15,
+    name: 'Señor Orco', family: 'orc', tier: 'b', frames: 4, world: 0, hp: 700, speed: 0.5, dps: 28, gold: 85, move: 'walk', armor: 0.15,
     abilities: [
       { t: 'leap', cd: 230, tele: 26, dmg: 18, r: 46, waves: true },
       { t: 'stomp', cd: 200, tele: 24, r: 50, dmg: 14, waves: true },
