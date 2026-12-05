@@ -449,3 +449,53 @@ img { -webkit-user-drag: none; user-drag: none; -webkit-touch-callout: none; }
 .run-btn .run-ico { font-size: clamp(20px, 6vh, 34px); line-height: .9; font-weight: bold; }
 .run-btn .run-txt { font-size: clamp(7px, 1.9vh, 10px); font-weight: bold; letter-spacing: .5px; }
 .run-btn.on { background: linear-gradient(#7ae07a, #2f9a3f); box-shadow: 0 0 0 3px #bff5a8, 0 0 14px #5ee06a; }
+
+/* =====================================================================
+   Controles v4: HUD compacto arriba, lienzo debajo, botones en las esquinas
+   ===================================================================== */
+:root { --hud-h: 44px; --A: clamp(78px, 30vh, 124px); --L: clamp(64px, 24vh, 104px); --safe-l: max(12px, env(safe-area-inset-left)); --safe-r: max(12px, env(safe-area-inset-right)); --safe-b: max(10px, env(safe-area-inset-bottom)); }
+
+#hud { height: var(--hud-h); padding: 3px max(10px, env(safe-area-inset-left)) 3px max(10px, env(safe-area-inset-right)); font-size: 10px; overflow: visible; }
+#hud .hud-left { min-width: 0; flex: 0 1 28%; }
+#hud .hud-center { flex: 1 1 auto; text-align: center; line-height: 1.25; }
+#hud .hud-right { flex: 0 0 auto; margin-right: 150px; text-align: right; line-height: 1.2; }
+#hud .hud-right .row { justify-content: flex-end; }
+#buff-label:empty { display: none; }
+#hud .hud-icon { width: 16px; height: 16px; }
+#hud #btn-menu, #hud .zbtn { position: absolute; top: 5px; margin: 0; width: 42px; height: 32px; font-size: 15px; }
+#hud #btn-menu { right: max(10px, env(safe-area-inset-right)); }
+#hud #btn-zin { right: calc(max(10px, env(safe-area-inset-right)) + 48px); }
+#hud #btn-zout { right: calc(max(10px, env(safe-area-inset-right)) + 96px); }
+
+/* el lienzo ya no queda debajo del HUD */
+canvas { margin-top: var(--hud-h); height: calc(100dvh - var(--hud-h)); }
+
+#controls { padding: 0; left: 0; right: 0; bottom: 0; top: 0; height: auto; display: block; }
+#controls .move-pad, #controls .action-pad, #controls .util-pad { position: absolute; display: flex; align-items: flex-end; }
+
+#controls .move-pad { left: var(--safe-l); bottom: var(--safe-b); gap: 12px; }
+#controls .ctrl-btn { width: var(--L); height: var(--L); border-radius: 22px; }
+#controls .ctrl-btn img { width: 58%; height: 58%; }
+#controls .run-btn { position: absolute; left: 0; bottom: calc(var(--L) + 10px); width: clamp(54px, 17vh, 72px); height: clamp(54px, 17vh, 72px); }
+
+#controls .action-pad { right: var(--safe-r); bottom: var(--safe-b); gap: 10px; }
+#controls .act-btn.red { width: var(--A); height: var(--A); }
+#controls .act-btn.blue { width: calc(var(--A) * .8); height: calc(var(--A) * .8); margin-bottom: calc(var(--A) * .06); }
+#controls .act-btn.orange { width: calc(var(--A) * .72); height: calc(var(--A) * .72); margin-bottom: calc(var(--A) * .36); }
+
+#controls .util-pad { top: calc(var(--hud-h) + 8px); right: var(--safe-r); bottom: auto; gap: 10px; }
+#controls .util-pad .act-btn { width: clamp(46px, 14vh, 62px); height: clamp(46px, 14vh, 62px); }
+#controls .act-btn .badge { bottom: -7px; font-size: 9px; padding: 0 4px; }
+
+/* Aviso en vertical */
+@media (orientation: portrait) {
+  #game-wrapper::after { content: '↻ Gira el teléfono para jugar mejor'; position: absolute; top: calc(var(--hud-h) + 6px); left: 0; right: 0; text-align: center; font-size: 11px; color: #ffcd75; z-index: 11; pointer-events: none; }
+  #game-wrapper.in-menu::after { content: none; }
+  :root { --A: 76px; --L: 60px; }
+  #controls .action-pad { gap: 6px; }
+  #controls .move-pad { gap: 8px; }
+  #hud #evo-label { display: none; }
+  #hud .hud-right { margin-right: 146px; }
+  #hud .hud-left { flex-basis: 30%; }
+  #wave-label { font-size: 10px; }
+}
