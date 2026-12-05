@@ -441,3 +441,11 @@ canvas {
 .act-btn.red { width: clamp(84px, 23vh, 128px); height: clamp(84px, 23vh, 128px); }
 .act-btn.red img { width: 62%; height: 62%; }
 .badge { font-size: 10px; }
+
+/* ---------- Sin zoom ni selección; botón de correr ---------- */
+html, body { -webkit-touch-callout: none; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overscroll-behavior: none; touch-action: none; user-select: none; -webkit-user-select: none; }
+img { -webkit-user-drag: none; user-drag: none; -webkit-touch-callout: none; }
+.run-btn { flex-direction: column; gap: 0; font-family: inherit; color: #fff; background: linear-gradient(#5a6e9a, #29366f); }
+.run-btn .run-ico { font-size: clamp(20px, 6vh, 34px); line-height: .9; font-weight: bold; }
+.run-btn .run-txt { font-size: clamp(7px, 1.9vh, 10px); font-weight: bold; letter-spacing: .5px; }
+.run-btn.on { background: linear-gradient(#7ae07a, #2f9a3f); box-shadow: 0 0 0 3px #bff5a8, 0 0 14px #5ee06a; }

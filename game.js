@@ -929,6 +929,11 @@ function upgradeSword(id, useStone) {
   return true;
 }
 
+let runMode = false;
+function setRun(v) {
+  runMode = v;
+  const b = $('btn-run'); if (b) b.classList.toggle('on', runMode);
+}
 function updatePlayer() {
   const p = state.p;
   p.t++;
@@ -936,7 +941,7 @@ function updatePlayer() {
   let ax = 0;
   if (p.dash <= 0 && p.hurt <= 6) { if (left) ax -= 1; if (right) ax += 1; }
   const slowMul = p.slow > 0 ? 0.55 : 1;
-  const maxV = 1.5 * slowMul;
+  const maxV = (runMode ? 1.5 : 0.9) * slowMul;   // correr = velocidad anterior; caminar es más lento
   if (p.dash <= 0) {
     if (ax) { p.vx += (ax * maxV - p.vx) * 0.22; p.face = ax; }
     else p.vx *= 0.78;
@@ -1681,6 +1686,7 @@ window.addEventListener('keydown', ev => {
   else if (k === 'k' || k === 'x') trySkill();
   else if (k === 'l' || k === 'c') switchSword();
   else if (k === 'u') upgradeSword();
+  else if (k === 'Shift' || k === 'r') setRun(!runMode);
   else if (k === 'Escape' || k === 'p') Game.pause();
 });
 window.addEventListener('keyup', ev => { keys[ev.key.length === 1 ? ev.key.toLowerCase() : ev.key] = false; });
@@ -1707,6 +1713,7 @@ bindHold('btn-attack', 'attack');
 bindHold('btn-jump', 'jump');
 bindTap('btn-jump', () => { state.p.jumpBuf = 8; });
 bindTap('btn-skill', trySkill);
+bindTap('btn-run', () => setRun(!runMode));
 const zin = $('btn-zin'), zout = $('btn-zout');
 if (zin) zin.addEventListener('pointerdown', ev => { ev.preventDefault(); setZoom(1); });
 if (zout) zout.addEventListener('pointerdown', ev => { ev.preventDefault(); setZoom(-1); });
