@@ -17,8 +17,7 @@ const SWORD_CATS = {
 const ENEMY_CATS = {
   escoria:    { name: 'Escoria',     desc: 'Básicos para las hordas rápidas.', order: 0 },
   vanguardia: { name: 'Vanguardias', desc: 'Retos tácticos de tamaño medio.', order: 1 },
-  jefe:       { name: 'Jefes',       desc: 'Colosos que cierran cada fase.', order: 2 },
-  elemental:  { name: 'Elementales', desc: 'Naturalezas puras de poder.', order: 3 }
+  jefe:       { name: 'Jefes',       desc: 'Colosos que cierran cada fase.', order: 2 }
 };
 
 /* ---------------------------------------------------------------------
@@ -283,47 +282,73 @@ const ENEMIES = {
     skills: 'Salto · Mazazo con ondas · Invoca Goblins · Furia al 50%'
   },
 
-  /* ------------------------ MUNDO 3: ELEMENTALES ------------------------ */
-  elem_fire_s: { name: 'Ascua', family: 'efire', tier: 's', world: 2, elem: true, hp: 60, speed: 1.0, dps: 12, gold: 3, move: 'float',
-    abilities: [{ t: 'lunge', cd: 150, tele: 18, speed: 4.6, len: 14 }], desc: 'Llama traviesa que se lanza contra ti.', skills: 'Embestida ardiente' },
-  elem_fire_m: { name: 'Llamarada', family: 'efire', tier: 'm', world: 2, elem: true, hp: 160, speed: 0.6, dps: 16, gold: 8, move: 'float', keep: 85,
-    abilities: [{ t: 'lob', cd: 160, tele: 18, proj: 'fire', dmg: 10, zone: true }], desc: 'Espíritu de fuego que lanza bolas incendiarias.', skills: 'Bolas de fuego que dejan brasas' },
-  elem_fire_b: { name: 'Coloso Ígneo', family: 'efire', tier: 'b', world: 2, elem: true, hp: 800, speed: 0.55, dps: 30, gold: 90, move: 'walk', keep: 50,
-    abilities: [{ t: 'lob', cd: 170, tele: 20, proj: 'fire', dmg: 11, zone: true, n: 3 }, { t: 'leap', cd: 250, tele: 26, dmg: 20, r: 46, waves: true }, { t: 'summon', cd: 540, tele: 34, id: 'elem_fire_s', n: 3, max: 5 }],
-    desc: 'Demonio de llamas vivas. Todo lo que toca arde.', skills: 'Lluvia de fuego · Salto con ondas · Invoca Ascuas · Furia al 50%' },
-  elem_water_s: { name: 'Gota Errante', family: 'ewater', tier: 's', world: 2, elem: true, hp: 56, speed: 0.9, dps: 12, gold: 3, move: 'hop',
-    abilities: [], desc: 'Burbuja de agua que rebota hacia ti.', skills: 'Saltos' },
-  elem_water_m: { name: 'Espíritu Marino', family: 'ewater', tier: 'm', world: 2, elem: true, hp: 150, speed: 0.6, dps: 16, gold: 8, move: 'walk', keep: 80,
-    abilities: [{ t: 'spit', cd: 150, tele: 18, proj: 'water', dmg: 10, slow: 90 }], desc: 'Humanoide de agua que dispara chorros ralentizantes.', skills: 'Chorros que ralentizan' },
-  elem_earth_s: { name: 'Piedra Viva', family: 'eearth', tier: 's', world: 2, elem: true, hp: 80, speed: 0.55, dps: 12, gold: 3, move: 'hop', armor: 0.2,
-    abilities: [], desc: 'Roca animada, resistente y lenta.', skills: 'Coraza (-20% daño)' },
-  elem_earth_m: { name: 'Gólem Musgoso', family: 'eearth', tier: 'm', world: 2, elem: true, hp: 210, speed: 0.5, dps: 17, gold: 8, move: 'walk', armor: 0.3,
-    abilities: [{ t: 'stomp', cd: 230, tele: 24, r: 36, dmg: 12, waves: true }], desc: 'Gólem cubierto de musgo con puñetazos sísmicos.', skills: 'Coraza (-30% daño) · Pisotón con ondas' },
-  elem_earth_b: { name: 'Titán de Roca', family: 'eearth', tier: 'b', world: 2, elem: true, hp: 950, speed: 0.45, dps: 32, gold: 95, move: 'walk', armor: 0.35,
-    abilities: [{ t: 'stomp', cd: 210, tele: 24, r: 52, dmg: 16, waves: true }, { t: 'spikes', cd: 240, tele: 30, n: 6, gap: 15, dmg: 15, kind: 'rock' }, { t: 'summon', cd: 540, tele: 34, id: 'elem_earth_s', n: 2, max: 4 }],
-    desc: 'Coloso de piedra con cuernos. Hace brotar rocas bajo tus pies.', skills: 'Pisotón · Estacas de roca · Invoca Piedras Vivas · Furia al 50%' },
-  elem_wind_s: { name: 'Torbellino', family: 'ewind', tier: 's', world: 2, elem: true, hp: 52, speed: 1.2, dps: 11, gold: 3, move: 'float',
-    abilities: [{ t: 'lunge', cd: 130, tele: 14, speed: 5.0, len: 16 }], desc: 'Remolino veloz y esquivo.', skills: 'Embestida veloz' },
-  elem_wind_m: { name: 'Sílfide', family: 'ewind', tier: 'm', world: 2, elem: true, hp: 140, speed: 0.7, dps: 15, gold: 8, move: 'float', keep: 85,
-    abilities: [{ t: 'blink', cd: 240 }, { t: 'spit', cd: 140, tele: 16, proj: 'wind', dmg: 9 }], desc: 'Espíritu del aire que aparece a tu lado.', skills: 'Teletransporte · Cuchillas de viento' },
-  elem_thunder_s: { name: 'Chispa Voltaica', family: 'ethunder', tier: 's', world: 2, elem: true, hp: 58, speed: 1.1, dps: 12, gold: 3, move: 'float',
-    abilities: [{ t: 'lunge', cd: 140, tele: 16, speed: 5.0, len: 14 }], desc: 'Esfera eléctrica nerviosa.', skills: 'Embestida eléctrica' },
-  elem_thunder_m: { name: 'Fulgor', family: 'ethunder', tier: 'm', world: 2, elem: true, hp: 160, speed: 0.75, dps: 16, gold: 8, move: 'walk',
-    abilities: [{ t: 'bolts', cd: 170, tele: 18, n: 3, spread: 0.7, proj: 'spark', dmg: 9 }], desc: 'Humanoide de rayos que dispara abanicos de chispas.', skills: 'Abanico de chispas' },
-  elem_thunder_b: { name: 'Señor del Rayo', family: 'ethunder', tier: 'b', world: 2, elem: true, hp: 850, speed: 0.6, dps: 30, gold: 100, move: 'walk', keep: 60,
-    abilities: [{ t: 'bolts', cd: 160, tele: 18, n: 7, spread: 1.1, proj: 'spark', dmg: 10 }, { t: 'blink', cd: 300 }, { t: 'zone', cd: 360, tele: 26, dmg: 'void' }, { t: 'summon', cd: 540, tele: 34, id: 'elem_thunder_s', n: 3, max: 5 }],
-    desc: 'Árbol de relámpagos con forma humana. Castiga todo el escenario.', skills: 'Abanico de chispas · Teletransporte · Zonas de descarga · Invoca Chispas · Furia al 50%' },
-  elem_light_s: { name: 'Orbe Lunar', family: 'elight', tier: 's', world: 2, elem: true, hp: 54, speed: 0.8, dps: 11, gold: 3, move: 'float',
-    abilities: [], desc: 'Orbe de luz suave que te sigue.', skills: 'Vuela' },
-  elem_light_m: { name: 'Dama Radiante', family: 'elight', tier: 'm', world: 2, elem: true, hp: 150, speed: 0.55, dps: 15, gold: 8, move: 'float', keep: 90,
-    abilities: [{ t: 'spit', cd: 150, tele: 18, proj: 'light', dmg: 10 }], desc: 'Figura luminosa que dispara rayos de luz.', skills: 'Rayos de luz' },
-  elem_shadow_s: { name: 'Orbe Sombrío', family: 'eshadow', tier: 's', world: 2, elem: true, hp: 58, speed: 0.9, dps: 12, gold: 3, move: 'float',
-    abilities: [{ t: 'blink', cd: 260 }], desc: 'Esfera oscura que parpadea.', skills: 'Teletransporte' },
-  elem_shadow_m: { name: 'Sombra Errante', family: 'eshadow', tier: 'm', world: 2, elem: true, hp: 160, speed: 0.6, dps: 16, gold: 8, move: 'float', keep: 85,
-    abilities: [{ t: 'blink', cd: 260 }, { t: 'spit', cd: 150, tele: 18, proj: 'shadow', dmg: 10 }], desc: 'Espectro de sombras que ataca desde lejos.', skills: 'Teletransporte · Orbes sombríos' },
-  elem_shadow_b: { name: 'Devorador Umbrío', family: 'eshadow', tier: 'b', world: 2, elem: true, hp: 1000, speed: 0.6, dps: 34, gold: 120, move: 'float', keep: 60,
-    abilities: [{ t: 'bolts', cd: 150, tele: 18, n: 7, spread: 1.2, proj: 'shadow', dmg: 11 }, { t: 'blink', cd: 260 }, { t: 'zone', cd: 340, tele: 24, dmg: 'void' }, { t: 'summon', cd: 520, tele: 34, id: 'elem_shadow_s', n: 3, max: 5 }],
-    desc: 'La oscuridad hecha monstruo. El guardián final del santuario.', skills: 'Abanico de sombras · Teletransporte · Zonas de vacío · Invoca Orbes · Furia al 50%' }
+  /* ------------------------ MUNDO 3: CIUDADELA DEL ECLIPSE ------------------------ */
+  /* Ejércitos solo de tamaño medio (frames: 0 reposo, 1 correr, 2 preparar, 3 ataque) */
+  dr_m: {
+    name: 'Demonio de Anillos', family: 'infernal', tier: 'm', world: 2, frames: 4, hp: 190, speed: 0.65, dps: 17, gold: 9, move: 'walk', keep: 70,
+    abilities: [{ t: 'bolts', cd: 170, tele: 18, n: 3, spread: 0.6, proj: 'shadow', dmg: 9 }],
+    desc: 'Lanza aros de energía oscura desde la distancia.', skills: 'Abanico de aros'
+  },
+  dh_m: {
+    name: 'Duende Hongo', family: 'cienaga', tier: 'm', world: 2, frames: 4, hp: 200, speed: 0.6, dps: 17, gold: 9, move: 'walk', keep: 75,
+    abilities: [{ t: 'lob', cd: 190, tele: 20, proj: 'goo', dmg: 8, zone: true, slow: 40, n: 2 }],
+    desc: 'Escupe esporas que dejan charcos pegajosos.', skills: 'Esporas · Charcos lentos'
+  },
+  wh_m: {
+    name: 'Espectro Blanco', family: 'espectral', tier: 'm', world: 2, frames: 4, hp: 170, speed: 0.7, dps: 16, gold: 9, move: 'float', keep: 80,
+    abilities: [{ t: 'spit', cd: 150, tele: 16, proj: 'bone', dmg: 10 }, { t: 'blink', cd: 320 }],
+    desc: 'Un fantasma que se teletransporta y dispara fragmentos helados.', skills: 'Proyectil espectral · Teletransporte'
+  },
+  as_m: {
+    name: 'Asesino de Sombras', family: 'eclipse', tier: 'm', world: 2, frames: 4, hp: 175, speed: 0.95, dps: 19, gold: 10, move: 'walk',
+    abilities: [{ t: 'lunge', cd: 130, tele: 14, speed: 5.4, len: 20 }, { t: 'blink', cd: 300 }],
+    desc: 'Rápido y letal: aparece a tu espalda y embiste.', skills: 'Embestida · Teletransporte'
+  },
+  fk_b: {
+    name: 'Caballero Ígneo', family: 'infernal', tier: 'b', world: 2, frames: 4, hp: 1000, speed: 0.55, dps: 30, gold: 110, move: 'walk', armor: 0.15,
+    abilities: [
+      { t: 'sweep', cd: 130, tele: 16, range: 30, dmg: 16 },
+      { t: 'lob', cd: 190, tele: 20, proj: 'fire', dmg: 11, zone: true, n: 3 },
+      { t: 'stomp', cd: 230, tele: 24, r: 50, dmg: 16, waves: true },
+      { t: 'summon', cd: 560, tele: 34, id: 'dr_m', n: 2, max: 4 }
+    ],
+    desc: 'Su cabeza arde y su hacha parte el suelo. Comanda a los demonios de anillos.',
+    skills: 'Hachazo · Bolas de fuego · Pisotón · Invoca Demonios · Furia al 50%'
+  },
+  sw_b: {
+    name: 'Guerrero Tiburón', family: 'cienaga', tier: 'b', world: 2, frames: 4, hp: 1100, speed: 0.6, dps: 32, gold: 120, move: 'walk', armor: 0.1,
+    abilities: [
+      { t: 'lunge', cd: 150, tele: 18, speed: 5.0, len: 26 },
+      { t: 'leap', cd: 230, tele: 26, dmg: 20, r: 46, waves: true },
+      { t: 'sweep', cd: 140, tele: 16, range: 30, dmg: 17 },
+      { t: 'summon', cd: 540, tele: 34, id: 'dh_m', n: 2, max: 4 }
+    ],
+    desc: 'Un depredador con hachas gemelas. Salta y embiste sin descanso.',
+    skills: 'Embestida · Salto con ondas · Hachazo · Invoca Duendes Hongo · Furia al 50%'
+  },
+  sk_b: {
+    name: 'Caballero Alado', family: 'espectral', tier: 'b', world: 2, frames: 4, hp: 1200, speed: 0.6, dps: 34, gold: 130, move: 'walk', keep: 60,
+    abilities: [
+      { t: 'bolts', cd: 160, tele: 18, n: 5, spread: 0.9, proj: 'shadow', dmg: 10 },
+      { t: 'leap', cd: 240, tele: 26, dmg: 20, r: 46, waves: true },
+      { t: 'spikes', cd: 250, tele: 28, n: 6, gap: 15, dmg: 15, kind: 'bone' },
+      { t: 'summon', cd: 540, tele: 34, id: 'wh_m', n: 2, max: 4 }
+    ],
+    desc: 'Un demonio con alas y púas. Domina el aire y la sombra.',
+    skills: 'Abanico oscuro · Salto · Púas de hueso · Invoca Espectros · Furia al 50%'
+  },
+  hk_b: {
+    name: 'Caballero del Halo', family: 'eclipse', tier: 'b', world: 2, frames: 4, hp: 1400, speed: 0.5, dps: 36, gold: 150, move: 'walk', armor: 0.25,
+    abilities: [
+      { t: 'sweep', cd: 120, tele: 16, range: 32, dmg: 18 },
+      { t: 'stomp', cd: 210, tele: 24, r: 54, dmg: 18, waves: true },
+      { t: 'bolts', cd: 170, tele: 18, n: 7, spread: 1.2, proj: 'light', dmg: 11 },
+      { t: 'zone', cd: 340, tele: 26, dmg: 'void' },
+      { t: 'summon', cd: 520, tele: 34, id: 'as_m', n: 2, max: 4 }
+    ],
+    desc: 'El guardián final del eclipse. Su halo de espinas cae sobre todo el escenario.',
+    skills: 'Barrido · Pisotón · Abanico de luz · Zonas de vacío · Invoca Asesinos · Furia al 50%'
+  }
 };
 
 /* Familias por mundo (orden = orden de jefes) */
@@ -331,9 +356,7 @@ const FAMILIES = {
   ice: { name: 'Hielo', world: 1 }, slime: { name: 'Slime', world: 1 },
   mud: { name: 'Lodo', world: 1 }, wraith: { name: 'Espectro', world: 1 },
   gul: { name: 'Mordedores', world: 0 }, skel: { name: 'Huesos', world: 0 }, orc: { name: 'Horda', world: 0 },
-  efire: { name: 'Fuego', world: 2 }, ewater: { name: 'Agua', world: 2 }, eearth: { name: 'Tierra', world: 2 },
-  ewind: { name: 'Viento', world: 2 }, ethunder: { name: 'Rayo', world: 2 }, elight: { name: 'Luz', world: 2 },
-  eshadow: { name: 'Sombra', world: 2 }
+  infernal: { name: 'Infernales', world: 2 }, cienaga: { name: 'Ciénaga Abisal', world: 2 }, espectral: { name: 'Espectrales', world: 2 }, eclipse: { name: 'Eclipse', world: 2 }
 };
 
 const ENEMY_ORDER_BASE = [
@@ -341,17 +364,12 @@ const ENEMY_ORDER_BASE = [
   'wraith_s', 'wraith_m', 'wraith_b',
   'gul_s', 'gul_m', 'gul_b', 'skel_s', 'skel_m', 'skel_b', 'orc_s', 'orc_m', 'orc_b'
 ];
-const ENEMY_ORDER = ENEMY_ORDER_BASE.concat([
-  'elem_fire_s', 'elem_fire_m', 'elem_fire_b', 'elem_water_s', 'elem_water_m',
-  'elem_earth_s', 'elem_earth_m', 'elem_earth_b', 'elem_wind_s', 'elem_wind_m',
-  'elem_thunder_s', 'elem_thunder_m', 'elem_thunder_b', 'elem_light_s', 'elem_light_m',
-  'elem_shadow_s', 'elem_shadow_m', 'elem_shadow_b'
-]);
+const ENEMY_ORDER = ENEMY_ORDER_BASE.concat(['dr_m', 'fk_b', 'dh_m', 'sw_b', 'wh_m', 'sk_b', 'as_m', 'hk_b']);
 const TIER_CAT = { s: 'escoria', m: 'vanguardia', b: 'jefe' };
 ENEMY_ORDER.forEach(k => {
   const e = ENEMIES[k];
   e.id = k;
-  e.cat = e.elem ? 'elemental' : TIER_CAT[e.tier];
+  e.cat = TIER_CAT[e.tier];
 });
 
 /* ---------------------------------------------------------------------
@@ -380,13 +398,13 @@ const WORLDS = [
     ]
   },
   {
-    id: 2, name: 'Santuario Elemental', bg: 'bg1', tint: 'elem', color: '#c36bff',
-    desc: 'Las fuerzas puras de la naturaleza despiertan.',
+    id: 2, name: 'Ciudadela del Eclipse', bg: 'bg2', tint: '#3a2bd6', color: '#c36bff',
+    desc: 'Cuatro señores oscuros y sus ejércitos, sin enemigos pequeños: oleadas largas y duras.',
     stages: [
-      { boss: 'elem_fire_b', waves: 8, fam: ['efire', 'ewater'], chest: 'epic' },
-      { boss: 'elem_earth_b', waves: 10, fam: ['eearth', 'efire', 'ewater'], chest: 'epic' },
-      { boss: 'elem_thunder_b', waves: 12, fam: ['ethunder', 'ewind', 'eearth'], chest: 'legend' },
-      { boss: 'elem_shadow_b', waves: 14, fam: ['eshadow', 'elight', 'ethunder'], chest: 'legend' }
+      { boss: 'fk_b', waves: 12, fam: ['infernal'], medOnly: true, chest: 'epic' },
+      { boss: 'sw_b', waves: 14, fam: ['cienaga', 'infernal'], medOnly: true, chest: 'epic' },
+      { boss: 'sk_b', waves: 16, fam: ['espectral', 'cienaga', 'infernal'], medOnly: true, chest: 'legend' },
+      { boss: 'hk_b', waves: 18, fam: ['eclipse', 'espectral', 'cienaga'], medOnly: true, chest: 'legend' }
     ]
   }
 ];
@@ -418,7 +436,10 @@ const HERO_FRAMES = ['0_0','0_1','0_2','0_3','0_4','0_5','1_0','1_1','1_2','1_3'
 for (let r = 0; r < 3; r++) for (let c = 0; c < (r < 2 ? 8 : 6); c++) SPRITE_FILES['hw_' + r + '_' + c] = 'assets/hero/hero_w_' + r + '_' + c + '.png';
 HERO_FRAMES.forEach(f => { SPRITE_FILES['hs_' + f] = 'assets/hero/hero_s_' + f + '.png'; });
 SWORDS.forEach(s => { SPRITE_FILES[s.sprite] = 'assets/' + s.sprite + '.png'; });
-ENEMY_ORDER.forEach(k => { SPRITE_FILES['enemy_' + k] = 'assets/enemy_' + k + '.png'; });
+ENEMY_ORDER.forEach(k => {
+  SPRITE_FILES['enemy_' + k] = 'assets/enemy_' + k + '.png';
+  for (let i = 1; i < (ENEMIES[k].frames || 1); i++) SPRITE_FILES['enemy_' + k + '_f' + i] = 'assets/enemy_' + k + '_f' + i + '.png';
+});
 // Efectos de habilidades (hoja 9 columnas x 10 filas, una fila por espada)
 const FX_ROW = { dragon: 0, dream: 1, star: 2, frost: 3, void: 4, fire: 5, thunder: 6, katana: 7, cosmic: 8, solar: 9 };
 const FX_SLASH = [[3, 4], [4, 4], [3, 7], [4, 6], [2, 3], [1, 2], [2, 4], [0, 2, 4], [3, 4], [1, 2]];

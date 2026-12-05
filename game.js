@@ -29,7 +29,7 @@ canvas.height = H * SCALE;
    --------------------------------------------------------------------- */
 function defaultSave() {
   return {
-    v: 3, ord: 2, gold: 0, stones: 0,
+    v: 3, ord: 3, gold: 0, stones: 0,
     owned: { katana: true }, levels: { katana: 1 }, equipped: 'katana',
     stats: {}, kills: {}, cleared: WORLDS.map(() => 0),
     bestWave: 0, deaths: 0, totalKills: 0, chests: 0, sel: { world: 0, stage: 0 }, pending: []
@@ -57,7 +57,8 @@ function loadSave() {
       if (s.equipped && d.owned[s.equipped]) d.equipped = s.equipped;
       ENEMY_ORDER.forEach(k => { const n = Math.floor(num(s.kills && s.kills[k], 0)); if (n > 0) d.kills[k] = n; });
       const cl = (s.cleared || []).slice();
-      if (s.ord !== 2 && cl.length > 1) { const t = cl[0]; cl[0] = cl[1]; cl[1] = t; }   // cambió el orden de los mundos
+      if (s.ord !== 2 && s.ord !== 3 && cl.length > 1) { const t = cl[0]; cl[0] = cl[1]; cl[1] = t; }   // cambió el orden de los mundos
+      if (s.ord !== 3) cl[2] = 0;   // el mundo 3 es nuevo (Ciudadela del Eclipse): se reinicia
       d.cleared = WORLDS.map((w, i) => clamp(Math.floor(num(cl[i], 0)), 0, w.stages.length));
       if (Array.isArray(s.pending)) d.pending = s.pending.filter(k => BUFFS[k]).slice(0, 6);
       d.bestWave = num(s.bestWave, 0); d.deaths = num(s.deaths, 0);
@@ -147,15 +148,15 @@ const PK = {
 };
 const FAMCOL = {
   ice: '#73eff7', slime: '#7bd45a', mud: '#8a5a30', wraith: '#c36bff', gul: '#6a8a4a', skel: '#efe3bd', orc: '#5a8a3a',
-  efire: '#ef7d57', ewater: '#41a6f6', eearth: '#8a5a30', ewind: '#a7f0c0', ethunder: '#fff27a', elight: '#fff4c2', eshadow: '#7a4ad6'
+  infernal: '#ef7d57', cienaga: '#7bd45a', espectral: '#efe3bd', eclipse: '#a78bd6'
 };
 
 /* Efectos de ataques enemigos (celdas fila,col de la hoja de efectos) */
 const EFX_PROJ = { fire: [2, 3], water: [6, 4], bolt: [8, 4], shadow: [8, 4], bone: [7, 6], spark: [9, 3], light: [9, 0], wind: [6, 4] };
 const EFX_HIT = { fire: [2, 8], water: [6, 8], bolt: [4, 8], shadow: [8, 8], bone: [7, 8], spark: [9, 8], light: [9, 6], wind: [6, 6], mud: [5, 7], wave: [5, 7] };
-const EFX_SHOCK = { ice: [3, 8], efire: [5, 8], ethunder: [6, 8], ewater: [0, 7], eshadow: [8, 6], elight: [9, 8], ewind: [6, 6] };
-const EFX_BLINK = { wraith: [4, 7], eshadow: [8, 7], ewind: [6, 5], elight: [9, 7], ethunder: [6, 3] };
-const EFX_SUMMON = { ice: [0, 7], efire: [5, 6], wraith: [4, 6], eshadow: [8, 5], ethunder: [6, 6] };
+const EFX_SHOCK = { ice: [3, 8], infernal: [5, 8], cienaga: [5, 7], espectral: [9, 8], eclipse: [8, 6] };
+const EFX_BLINK = { wraith: [4, 7], espectral: [9, 7], eclipse: [8, 7] };
+const EFX_SUMMON = { ice: [0, 7], infernal: [5, 6], wraith: [4, 6], espectral: [9, 5], eclipse: [8, 5], cienaga: [4, 6] };
 function efxHit(kind, x, z) { const f = EFX_HIT[kind]; if (f) fxAnim(f[0], f[1], x, Math.max(0, z - 4), 20, 12, { bottom: true, grow: true }); }
 
 function newPlayer() {
@@ -198,8 +199,8 @@ function beginWave() {
 
 function planWave() {
   const st = stageOf(state), w = state.wave, g = state.g;
-  const n = clamp(Math.round(6 + w * 1.8 + (st.fam.length - 1) * 1.5 + g * 0.5), 6, 26);
-  const pm = clamp(0.12 + 0.08 * w + 0.02 * g, 0.1, 0.55);
+  const n = clamp(Math.round(6 + w * 1.8 + (st.fam.length - 1) * 1.5 + g * 0.5) * (st.medOnly ? 0.8 : 1), 5, 26);
+  const pm = st.medOnly ? 1 : clamp(0.12 + 0.08 * w + 0.02 * g, 0.1, 0.55);
   const out = [];
   for (let i = 0; i < n; i++) {
     const famPool = [];
@@ -1243,8 +1244,8 @@ function drawBackground() {
   const bg = IMG[w.bg];
   if (okImg(bg)) ctx.drawImage(bg, 0, 0, W, H);
   else { ctx.fillStyle = '#1a1c2c'; ctx.fillRect(0, 0, W, H); }
-  if (w.tint === 'elem') {
-    ctx.save(); ctx.globalAlpha = 0.28; ctx.fillStyle = '#6a2bd6'; ctx.globalCompositeOperation = 'multiply'; ctx.fillRect(0, 0, W, H); ctx.restore();
+  if (w.tint) {
+    ctx.save(); ctx.globalAlpha = 0.3; ctx.fillStyle = w.tint; ctx.globalCompositeOperation = 'multiply'; ctx.fillRect(0, 0, W, H); ctx.restore();
   }
 }
 
@@ -1406,8 +1407,19 @@ function drawHero() {
   ctx.globalAlpha = 1;
 }
 
+function enemyFrame(e) {
+  if (!e.d.frames) return 0;
+  if (e.state === 'tele') return 2;
+  if (e.state === 'leap') return 2;
+  if (e.state === 'lunge') return 1;
+  if (e.state === 'recover') return e.tt > 7 ? 3 : 0;
+  if (Math.abs(e.vx) > 0.12 && Math.floor(e.t / 9) % 2) return 1;
+  return 0;
+}
 function drawEnemy(e) {
-  const img = IMG['enemy_' + e.id];
+  const fi = enemyFrame(e);
+  let img = IMG['enemy_' + e.id + (fi ? '_f' + fi : '')];
+  if (!okImg(img)) img = IMG['enemy_' + e.id];
   const x = sn(e.x), y = sn(FLOOR - e.z);
   drawShadow(e.x, e.bw, e.z);
   if (!okImg(img)) { ctx.fillStyle = '#c36bff'; ctx.fillRect(x - 4, y - 10, 8, 10); return; }
